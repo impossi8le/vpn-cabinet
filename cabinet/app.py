@@ -52,6 +52,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from cabinet.accounts import Account
+from cabinet.api import add_api_routes
 from cabinet.auth_mail import AuthMail, AuthMailError, RateLimited
 from cabinet.bot_client import (
     AUTH_MODE_LINK,
@@ -799,6 +800,9 @@ def build_app(
         telegram_auth=telegram_auth,
         telegram_login=telegram_login,
     )
+    # JSON API мобильного приложения. Те же сервисы, что у HTML-кабинета: вход
+    # по почте и смена региона не получают второй реализации.
+    add_api_routes(app, signin=signin, sessions=sessions, store=store)
     return app
 
 
