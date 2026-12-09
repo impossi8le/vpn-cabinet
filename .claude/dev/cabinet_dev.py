@@ -222,10 +222,34 @@ def seeded_api() -> FakeApi:
         {"id": 103, "filename": "GEclient14.ovpn", "expiration_date": "2026-12-21"},
     ]
     api.reissue_payload["targets"] = [
-        {"target": "NL_CLUSTER", "region": "nl", "title": "Нидерланды", "available": True, "current": True},
-        {"target": "GE_CLUSTER", "region": "ge", "title": "Германия", "available": True, "current": False},
-        {"target": "AU_CLUSTER", "region": "au", "title": "Австрия", "available": True, "current": False},
-        {"target": "USA_CLUSTER", "region": "usa", "title": "США", "available": False, "current": False},
+        {
+            "target": "NL_CLUSTER",
+            "region": "nl",
+            "title": "Нидерланды",
+            "available": True,
+            "current": True,
+        },
+        {
+            "target": "GE_CLUSTER",
+            "region": "ge",
+            "title": "Германия",
+            "available": True,
+            "current": False,
+        },
+        {
+            "target": "AU_CLUSTER",
+            "region": "au",
+            "title": "Австрия",
+            "available": True,
+            "current": False,
+        },
+        {
+            "target": "USA_CLUSTER",
+            "region": "usa",
+            "title": "США",
+            "available": False,
+            "current": False,
+        },
     ]
 
     # Подписка аккаунта с Telegram: после входа через Telegram человек обязан
