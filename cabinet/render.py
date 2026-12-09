@@ -37,6 +37,7 @@ from cabinet.configs import (
     SubscriptionInactive,
 )
 from cabinet.pricing import PriceQuote
+from cabinet.regions import region_keys, selectable_countries, unavailable_countries
 from cabinet.subscriptions import (
     SORT_EXPIRY,
     SORT_LATEST,
@@ -1352,7 +1353,11 @@ def render_buy_done(
         title, note, tone = "Заказ отменён", PAY_DONE_CANCELLED_NOTE, "refused"
     else:
         title, note, tone = "Оплата не подтверждена", PAY_DONE_PENDING_NOTE, "pending"
-    happ_links = tuple(dict.fromkeys(c.subscription_url for c in order.configs if c.subscription_url)) if order and tone == "paid" else ()
+    happ_links = (
+        tuple(dict.fromkeys(c.subscription_url for c in order.configs if c.subscription_url))
+        if order and tone == "paid"
+        else ()
+    )
     if happ_links:
         note = "Скопируйте ссылку и добавьте её в Happ."
     return _ENV.get_template("buy_done.html").render(
@@ -1742,6 +1747,7 @@ def render_region(
     request: dict | None = None,
     request_id: str = "",
     error: str | None = None,
+    selected_profile_id: str = "",
 ) -> str:
     """Экран смены региона: выбор направления, подтверждение, статус заявки.
 
@@ -1755,16 +1761,23 @@ def render_region(
     # мы не прочитали: пустой словарь честнее падения на `get`.
     limits = data.get("limits")
     limits = limits if isinstance(limits, dict) else {}
-    profiles = data.get("profiles") or []
+    # Два шага: сперва ключ, потом страна. `selected_profile_id` приходит из
+    # адреса, поэтому шаг переживает обновление страницы и «назад» браузера.
+    keys = region_keys(data)
+    selected = (
+        next(
+            (key for key in keys if str(key.get("id")) == str(selected_profile_id)),
+            None,
+        )
+        if selected_profile_id
+        else None
+    )
     return _ENV.get_template("region.html").render(
         **_base_context(),
-        profiles=profiles,
-        # Активный ключ — первый в списке бота: отдельного признака «активен»
-        # в ответе нет, а список приходит в порядке платформы, где действующий
-        # профиль идёт первым (UX-модель §5 п. 6: «активные сверху»). Кабинет
-        # показывает его сразу, остальные прячет в `<details>`: у активного
-        # клиента профилей десятки, и список из них читается как свалка.
-        active_profile=profiles[0] if profiles else None,
+        keys=keys,
+        selected=selected,
+        countries=selectable_countries(data, selected) if selected else [],
+        unavailable=unavailable_countries(data, selected) if selected else [],
         targets=data.get("targets") or [],
         limits=limits,
         reset_date=format_reset_date(limits.get("reset_at")),

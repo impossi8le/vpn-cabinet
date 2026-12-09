@@ -608,7 +608,9 @@ def _fulfil_paid_order(
     for config in issued.configs:
         if config.subscription_url:
             if config.subscription_url not in happ_urls:
-                attachments.append(("Happ.txt", config.subscription_url.encode("utf-8"), "text/plain"))
+                attachments.append(
+                    ("Happ.txt", config.subscription_url.encode("utf-8"), "text/plain")
+                )
                 happ_urls.add(config.subscription_url)
             continue
         try:
@@ -1951,7 +1953,11 @@ def _add_subscription_routes(
         )
 
     @app.get("/region", response_class=HTMLResponse)
-    def region_page(request: Request, request_id: str = Query(default="")) -> Response:
+    def region_page(
+        request: Request,
+        request_id: str = Query(default=""),
+        profile: str = Query(default=""),
+    ) -> Response:
         """Смена региона: выбор направления, заявка, состояние заявки (контракт §7).
 
         Три состояния на одном адресе, и они не смешиваются: `request_id` — это
@@ -1971,7 +1977,9 @@ def _add_subscription_routes(
                 return HTMLResponse(render_region(error=REGION_UNREACHABLE))
             except BotError as exc:
                 return HTMLResponse(render_region(error=region_error_text(exc.code)))
-            return HTMLResponse(render_region(request_id=request_id, request=state))
+            return HTMLResponse(
+                render_region(request_id=request_id, request=state, selected_profile_id=profile)
+            )
 
         try:
             options = store.reissue_options(view.account_id)
@@ -1981,7 +1989,7 @@ def _add_subscription_routes(
             # `telegram_required` приходит сюда же: у аккаунта нет Telegram, и
             # платформа перевыпускать не станет. Это отказ по существу.
             return HTMLResponse(render_region(error=region_error_text(exc.code)))
-        return HTMLResponse(render_region(options))
+        return HTMLResponse(render_region(options, selected_profile_id=profile))
 
     @app.post("/region")
     def region_request(

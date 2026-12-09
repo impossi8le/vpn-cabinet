@@ -213,6 +213,21 @@ def seeded_api() -> FakeApi:
     ):
         print(f"аккаунт {account.id}: {label}", flush=True)
 
+    # Смена региона: у клиента с Telegram — три ключа в разных странах. На стенде
+    # это единственный способ увидеть первый шаг сценария — выбор ключа, — а не
+    # только список стран для одного безымянного профиля.
+    api.reissue_payload["profiles"] = [
+        {"id": 101, "filename": "NLclient285.ovpn", "expiration_date": "2026-12-21"},
+        {"id": 102, "filename": "AUclient27.ovpn", "expiration_date": "2026-12-21"},
+        {"id": 103, "filename": "GEclient14.ovpn", "expiration_date": "2026-12-21"},
+    ]
+    api.reissue_payload["targets"] = [
+        {"target": "NL_CLUSTER", "region": "nl", "title": "Нидерланды", "available": True, "current": True},
+        {"target": "GE_CLUSTER", "region": "ge", "title": "Германия", "available": True, "current": False},
+        {"target": "AU_CLUSTER", "region": "au", "title": "Австрия", "available": True, "current": False},
+        {"target": "USA_CLUSTER", "region": "usa", "title": "США", "available": False, "current": False},
+    ]
+
     # Подписка аккаунта с Telegram: после входа через Telegram человек обязан
     # увидеть **своё**, а не пустой список — иначе прогон не отличает «вход
     # прошёл» от «вход прошёл, но не туда».

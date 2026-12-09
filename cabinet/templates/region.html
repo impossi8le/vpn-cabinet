@@ -2,8 +2,13 @@
 {% block title %}Смена региона{% endblock %}
 {% block content %}
 <div class="nav">
-  {# Возврат к подпискам: регион — свойство ключа, а ключи живут там. #}
+  {# Возврат к ключам — предыдущий шаг того же сценария, а не выход с экрана. #}
+  {% if selected %}
+  <a class="back" href="/region">‹ Все ключи</a>
+  {% else %}
+  {# Ключи живут в подписках: регион — свойство ключа. #}
   <a class="back" href="/subscriptions">‹ Назад</a>
+  {% endif %}
   <span class="t">Смена региона</span>
   <span class="side"></span>
 </div>
@@ -43,86 +48,95 @@
 <a class="btn btn-g" href="/region?request_id={{ request_id }}">Обновить</a>
 {% endif %}
 
-{% else %}
-<h1>Сменить регион</h1>
+{% elif selected %}
+{# Шаг 2: куда переехать. Ключ уже выбран — он назван, чтобы человек не
+   перевыпустил не тот файл. #}
+<h1>Куда переехать</h1>
 <p class="lead">
-  Ключ перевыпускается в другом регионе. Старый отключится после доставки нового,
-  срок действия сохранится.
+  Ключ <span class="mono">{{ selected.filename }}</span>
+  {%- if selected.title %} — {{ selected.title }}{% endif %}.
+  Срок действия сохранится, старый ключ отключится после доставки нового.
 </p>
-
-{# Текущий регион называется человеческим именем: код `nl` ничего не говорит,
-   а название уже пришло в целях вместе с признаком `current`. #}
-{% set current = targets | selectattr('current') | list | first %}
-{% if current %}
-<p class="group-t">Сейчас: {{ current.title }}</p>
-{% elif current_region %}
-<p class="group-t">Сейчас: {{ current_region }}</p>
-{% endif %}
 
 {% if limits.remaining is not none and limits.allowed is not none %}
 <p class="micro">
   Осталось {{ limits.remaining }} из {{ limits.allowed }} за {{ limits.window_days }} дн.
-  {# Дата сброса — рядом с остатком: «осталось 0» без неё читается как
-     «непонятно сколько ждать». Приходит готовой строкой из
-     `format_reset_date`; пустая — фразы нет вовсе, а не пустые скобки. #}
   {% if reset_date %}Лимит сбросится {{ reset_date }}.{% endif %}
 </p>
 {% endif %}
 
-{% if not targets %}
+{% if not countries %}
 <div class="card empty">
   <div class="empty-t">Направлений нет</div>
   <div class="empty-s">Сейчас переехать некуда — доступных направлений нет.</div>
 </div>
+<a class="btn btn-g" href="/region">Выбрать другой ключ</a>
 {% else %}
-{# Активный ключ — сразу и без раскрытия: отдельного признака в ответе нет,
-   поэтому это первый профиль списка (активные приходят сверху). У активного
-   клиента профилей десятки, и общий список из них читается как свалка,
-   поэтому остальные спрятаны ниже. #}
-{% if active_profile %}
-<p class="group-t">Активный ключ</p>
-<p class="key-current mono">{{ active_profile.filename }}</p>
-{% endif %}
-
-{# Одна форма с двумя списками, а не карточка на каждое направление: так выбор
-   ключа не дублируется, а экран работает без JavaScript. #}
 <form method="post" action="/region">
-  {% if profiles|length > 1 %}
-  {# Прогрессивное раскрытие штатным `<details>`: остальные ключи есть, но не
-     занимают экран. Выбор остаётся в той же форме и уходит на сервер, даже
-     когда раскрытие закрыто, — JavaScript для этого не нужен. #}
-  <details class="more-keys">
-    <summary>Показать все ({{ profiles|length }})</summary>
-    <label class="field-label" for="profile_id">Какой ключ менять</label>
-    <select class="field field-mail" id="profile_id" name="profile_id">
-      {% for p in profiles %}
-      <option value="{{ p.id }}">{{ p.filename }}</option>
-      {% endfor %}
-    </select>
-  </details>
-  {% elif profiles %}
-  <input type="hidden" name="profile_id" value="{{ profiles[0].id }}">
-  {% endif %}
-
-  <label class="field-label" for="target">Направление</label>
-  <select class="field field-mail" id="target" name="target">
-    {% for t in targets if t.available and not t.current %}
-    <option value="{{ t.target }}">{{ t.title }}</option>
+  <input type="hidden" name="profile_id" value="{{ selected.id }}">
+  <fieldset class="country-set">
+    <legend class="field-label">Страна</legend>
+    {% for country in countries %}
+    <label class="country-option">
+      <input type="radio" name="target" value="{{ country.target }}" {% if loop.first %}checked{% endif %} required>
+      {# Признак current у платформы — про активный профиль аккаунта, а не про
+         выбранный ключ: подписывать им страну здесь значило бы назвать
+         «текущей» чужую страну. Страна самого ключа и так исключена. #}
+      <span class="country-name">{{ country.title }}</span>
+    </label>
     {% endfor %}
-  </select>
+  </fieldset>
 
-  {# Недоступные направления названы, но выбрать их нельзя: «временно
-     недоступно» — факт, а не повод отправить заявку. #}
-  {% set blocked = targets | rejectattr('available') | list %}
-  {% if blocked %}
+  {% if unavailable %}
   <p class="micro">
     Недоступны сейчас:
-    {% for t in blocked %}{{ t.title }}{% if not loop.last %}, {% endif %}{% endfor %}
+    {% for country in unavailable %}{{ country.title }}{% if not loop.last %}, {% endif %}{% endfor %}
   </p>
   {% endif %}
 
   <button class="btn btn-p" type="submit">Перевыпустить ключ</button>
 </form>
+{% endif %}
+
+{% else %}
+{# Шаг 1: какой ключ меняем. Человек нажимает конфиг, который его не устраивает. #}
+<h1>Смена региона</h1>
+<p class="lead">
+  Нажмите на ключ, который хотите перенести в другую страну. Сначала ключ —
+  потом страна: старый отключится после доставки нового, срок действия
+  сохранится.
+</p>
+
+{% set current = targets | selectattr('current') | list | first %}
+{% if current %}
+<p class="group-t">Сейчас действует: {{ current.title }}</p>
+{% endif %}
+
+{% if limits.remaining is not none and limits.allowed is not none %}
+<p class="micro">
+  Осталось {{ limits.remaining }} из {{ limits.allowed }} за {{ limits.window_days }} дн.
+  {% if reset_date %}Лимит сбросится {{ reset_date }}.{% endif %}
+</p>
+{% endif %}
+
+{% if not keys %}
+<div class="card empty">
+  <div class="empty-t">Ключей нет</div>
+  <div class="empty-s">Менять нечего: ключ появляется после покупки подписки.</div>
+</div>
+{% else %}
+<div class="key-list">
+  {% for key in keys %}
+  <a class="key-card" href="/region?profile={{ key.id }}">
+    <span class="key-name mono">{{ key.filename }}</span>
+    <span class="key-meta">
+      {%- if key.title %}{{ key.title }}{% else %}страна не указана{% endif -%}
+      {%- if key.expiration_date %} · до {{ key.expiration_date }}{% endif -%}
+    </span>
+    <span class="key-go" aria-hidden="true">›</span>
+  </a>
+  {% endfor %}
+</div>
 {% endif %}
 {% endif %}
 {% endblock %}

@@ -52,17 +52,54 @@ def test_region_screen_requires_session() -> None:
     assert response.headers["location"] == "/login"
 
 
-def test_region_screen_lists_directions_and_current_region(telegram_account) -> None:
-    """Экран показывает направления и текущий регион — из ответа бота."""
+def test_region_screen_starts_with_the_keys(telegram_account) -> None:
+    """Первый шаг — ключ, который человек хочет перенести, а не список стран.
+
+    Раньше экран начинался со стран и молча брал активный ключ: у клиента с
+    десятками профилей «сменить регион» означало «сменить первый попавшийся».
+    """
     api, account = telegram_account
 
     html = _client(api, account.id).get("/region").text
 
-    assert "Сменить регион" in html
-    assert "Германия" in html
-    assert "Нидерланды" in html
-    assert 'name="target"' in html
+    assert "Смена региона" in html
+    assert "Нажмите на ключ" in html
+    assert "NLclient285.ovpn" in html
+    assert 'href="/region?profile=17"' in html
+    assert "Сейчас действует: Нидерланды" in html
     assert "Осталось 1 из 2" in html
+    # Страна — следующий шаг: на первом её ещё нет.
+    assert 'name="target"' not in html
+
+
+def test_region_country_step_offers_only_other_countries(telegram_account) -> None:
+    """Второй шаг: страны для выбранного ключа, своя — не предлагается."""
+    api, account = telegram_account
+
+    html = _client(api, account.id).get("/region?profile=17").text
+
+    assert "Куда переехать" in html
+    assert "NLclient285.ovpn" in html
+    assert 'name="profile_id" value="17"' in html
+    assert 'value="GE_CLUSTER"' in html
+    # Ключ уже в Нидерландах: платформа ответила бы target_is_current.
+    assert 'value="NL_CLUSTER"' not in html
+
+
+def test_region_unknown_key_country_keeps_all_directions() -> None:
+    """Имя ключа не разобралось — направления не прячем.
+
+    Подставлять сюда страну активного профиля значило бы отнять у человека
+    переезд из-за того, что имя файла не по шаблону.
+    """
+    api = FakeApi()
+    account = api.create_account(chat_id=555_000_999)
+    api.reissue_payload["profiles"] = [{"id": 5, "filename": "proxy_nl.ovpn"}]
+
+    html = _client(api, account.id).get("/region?profile=5").text
+
+    assert 'value="GE_CLUSTER"' in html
+    assert 'value="NL_CLUSTER"' in html
 
 
 def test_region_shows_when_the_limit_resets(telegram_account) -> None:

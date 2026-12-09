@@ -151,30 +151,25 @@ def _region_client(profiles: list[dict]) -> tuple[TestClient, FakeApi]:
     return client, api
 
 
-def test_active_key_visible_and_the_rest_inside_details() -> None:
-    """На 50 профилях: активный виден, остальные спрятаны, форма работает.
+def test_every_key_is_a_tappable_card() -> None:
+    """На 50 профилях: каждый ключ — карточка-ссылка на выбор страны.
 
-    Активный ключ (первый в списке бота — так платформа отдаёт действующий)
-    показывается сразу. Остальные идут в `<details>`: это раскрытие средствами
-    браузера, без JavaScript. Выбор ключа остаётся в форме и отправляется даже
-    при закрытом `<details>`.
+    Список длинный, но это и есть выбор: человек нажимает тот конфиг, который
+    его не устраивает. Прятать остальные за `<details>` значило бы снова
+    решать за него, какой ключ менять.
     """
     active = {"id": 100, "filename": "NLclient285.ovpn", "expiration_date": "2026-12-01"}
     rest = [
-        {"id": 100 + i, "filename": f"K{i}.ovpn", "expiration_date": "2025-01-01"}
+        {"id": 100 + i, "filename": f"AU{i}client1.ovpn", "expiration_date": "2025-01-01"}
         for i in range(1, 50)
     ]
     client, _ = _region_client([active, *rest])
 
     html = client.get("/region").text
-    visible, hidden = html.split("<details", 1)
 
-    assert active["filename"] in visible
-    assert 'name="profile_id"' in hidden
-    for item in rest:
-        assert item["filename"] not in visible
-        assert item["filename"] in hidden
-    assert "Показать все" in hidden
+    for item in [active, *rest]:
+        assert item["filename"] in html
+        assert f'href="/region?profile={item["id"]}"' in html
 
     response = client.post(
         "/region",
