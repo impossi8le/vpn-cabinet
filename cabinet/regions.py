@@ -13,6 +13,7 @@ import re
 from typing import Any
 
 __all__ = [
+    "REGION_NAMES",
     "region_code_from_filename",
     "region_keys",
     "region_title",
@@ -21,6 +22,20 @@ __all__ = [
 ]
 
 _FILENAME_REGION = re.compile(r"([A-Za-z]+)[0-9]*client[0-9]+$", re.IGNORECASE)
+
+# Названия стран для ключа, страна которого сейчас не предлагается как цель.
+# Список целей от бота содержит только доступные направления, поэтому ключ в
+# выключенном или снятом регионе остался бы без названия — «AU» вместо
+# «Австрия». Те же названия, что у бота: человек видит одну страну одинаково.
+REGION_NAMES = {
+    "nl": "Нидерланды",
+    "au": "Австрия",
+    "ge": "Германия",
+    "lv": "Латвия",
+    "usa": "США",
+    "fn": "Финляндия",
+    "sw": "Швеция",
+}
 
 
 def region_code_from_filename(filename: str) -> str | None:
@@ -44,7 +59,7 @@ def region_title(targets: list[dict[str, Any]], region: str | None) -> str | Non
     for target in targets:
         if str(target.get("region") or "").lower() == region:
             return str(target.get("title") or region.upper())
-    return region.upper()
+    return REGION_NAMES.get(region, region.upper())
 
 
 def region_keys(options: dict[str, Any]) -> list[dict[str, Any]]:
