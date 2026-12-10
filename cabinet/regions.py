@@ -14,6 +14,7 @@ from typing import Any
 
 __all__ = [
     "REGION_NAMES",
+    "human_reissue_error",
     "region_code_from_filename",
     "region_keys",
     "region_title",
@@ -88,6 +89,24 @@ def region_keys(options: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
     return keys
+
+
+def human_reissue_error(text: str | None) -> str:
+    """Текст ошибки платформы, пригодный для экрана.
+
+    Платформа отдаёт в поле error то, что оказалось в stderr утилиты: при сбое
+    выпуска это прогресс openssl ("......+.+......") — набор точек и плюсов.
+    Показывать такое человеку значит сообщать «не удалось» на языке, которого он
+    не знает. Пустая строка означает «причина не для человека»: экран скажет
+    «перевыпуск не удался» и предложит другое направление, а детали останутся в
+    логах платформы.
+    """
+    value = str(text or "").strip()
+    if not value:
+        return ""
+    if sum(1 for ch in value if ch.isalpha()) < 3:
+        return ""
+    return value[:300]
 
 
 def _own_region(options: dict[str, Any], key: dict[str, Any]) -> str | None:

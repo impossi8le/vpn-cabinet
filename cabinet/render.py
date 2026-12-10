@@ -37,7 +37,12 @@ from cabinet.configs import (
     SubscriptionInactive,
 )
 from cabinet.pricing import PriceQuote
-from cabinet.regions import region_keys, selectable_countries, unavailable_countries
+from cabinet.regions import (
+    human_reissue_error,
+    region_keys,
+    selectable_countries,
+    unavailable_countries,
+)
 from cabinet.subscriptions import (
     SORT_EXPIRY,
     SORT_LATEST,
@@ -1772,6 +1777,9 @@ def render_region(
         if selected_profile_id
         else None
     )
+    # Ошибку платформы показываем только если это текст, а не дамп утилиты.
+    if request:
+        request = {**request, "error": human_reissue_error(request.get("error"))}
     return _ENV.get_template("region.html").render(
         **_base_context(),
         keys=keys,

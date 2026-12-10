@@ -230,6 +230,43 @@ def test_region_status_shows_the_request_state(telegram_account) -> None:
     assert "Готово" in completed and "GE1.ovpn" in completed
 
 
+def test_region_failure_hides_a_technical_dump(telegram_account) -> None:
+    """Сбой платформы — «не удалось» по-человечески, а не stderr openssl.
+
+    Платформа кладёт в error то, что оказалось в stderr утилиты: прогресс
+    openssl из точек и плюсов. Показывать это человеку значит сообщать отказ на
+    языке, которого он не знает.
+    """
+    api, account = telegram_account
+    client = _client(api, account.id)
+    api.reissue_state = {
+        "status": "failed",
+        "region": "ge",
+        "error": "......+.+......+...+.....+....+...........+.+.....+.",
+    }
+
+    html = client.get("/region?request_id=req-1").text
+
+    assert "Перевыпуск не удался" in html
+    assert "+." not in html
+    assert "....." not in html
+
+
+def test_region_failure_keeps_a_human_reason(telegram_account) -> None:
+    """Причина, которую человеку есть смысл прочитать, остаётся на экране."""
+    api, account = telegram_account
+    client = _client(api, account.id)
+    api.reissue_state = {
+        "status": "failed",
+        "region": "ge",
+        "error": "Направление временно недоступно",
+    }
+
+    html = client.get("/region?request_id=req-1").text
+
+    assert "Направление временно недоступно" in html
+
+
 def test_region_without_telegram_explains_the_reason() -> None:
     """Почтовому аккаунту — объяснение, а не «не удалось».
 
