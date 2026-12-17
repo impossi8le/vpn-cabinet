@@ -2143,7 +2143,7 @@ def render_connect(
         import segno
 
         qr = segno.make(str(primary["bridge_url"]), error="m")
-        qr_svg = qr.svg_inline(scale=2, border=2, dark="#E8ECF2", light="#0A0C10")
+        qr_svg = qr.svg_inline(scale=4, border=2, dark="#E8ECF2", light="#0A0C10")
     template = _ENV.get_template("connect.html")
     return template.render(
         **_base_context(),

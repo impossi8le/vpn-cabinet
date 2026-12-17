@@ -505,7 +505,7 @@ p + .btn { margin-top: 12px; }
 .connect-qr-card { display: none; }
 @media (min-width: 720px) { .connect-qr-card { display: block; } }
 .connect-qr { display: flex; justify-content: center; margin: 14px 0 4px; }
-.connect-qr svg { width: 176px; height: 176px; }
+.connect-qr svg { width: auto; height: auto; }
 .connect-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .connect-list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 14px; color: var(--text-secondary); }
 .connect-list a { color: var(--ice); }
