@@ -68,6 +68,9 @@ __all__ = [
     "CONFIG_ERROR_FALLBACK",
     "CSS_FILE",
     "CSS_URL",
+    "HANDOFF_APP_PATH",
+    "HANDOFF_APP_SCHEME",
+    "HANDOFF_WEB_PATH",
     "LINK_MAIL_ACTION",
     "LINK_MAIL_CONFIRM_ACTION",
     "LINK_TELEGRAM_ACTION",
@@ -96,6 +99,11 @@ __all__ = [
     "UNLINK_MAIL_ACTION",
     "UNLINK_TELEGRAM_ACTION",
     "format_reset_date",
+    "handoff_app_url",
+    "handoff_web_action",
+    "render_handoff_app",
+    "render_handoff_confirm",
+    "render_handoff_error",
     "render_linking",
     "render_login",
     "render_login_telegram",
@@ -140,6 +148,13 @@ TELEGRAM_ENTRY_URL = "/login/telegram"
 # рендерился в тестах без него.
 TELEGRAM_VERIFY_ACTION = "/login/telegram/verify"
 TELEGRAM_RESTART_URL = TELEGRAM_ENTRY_URL
+
+# Быстрый вход по одноразовой ссылке из бота (handoff). Кабинет подтверждает её
+# POST-ом на тот же адрес, а Android-мост отдаёт страницу с кнопкой в свою схему.
+# Пути вынесены сюда, чтобы роутер и разметка не разошлись при первой правке.
+HANDOFF_WEB_PATH = "/h"
+HANDOFF_APP_PATH = "/a"
+HANDOFF_APP_SCHEME = "vpnapp"
 
 # Подпись кнопки опроса. Кнопка, а не автоопрос: экран обязан работать без
 # JavaScript, и кнопка — единственный способ опросить надёжно. Имя вынесено
@@ -358,6 +373,63 @@ def render_telegram_return(
         nonce=nonce,
         form_action=form_action,
         restart_url=restart_url,
+    )
+
+
+def handoff_web_action(ticket: str) -> str:
+    """Адрес POST-формы подтверждения быстрого входа.
+
+    Билет экранируется как сегмент пути: он предъявительский, и лишние символы
+    в адресе разошлись бы с тем, что разберёт роут.
+    """
+    return f"{HANDOFF_WEB_PATH}/{quote(ticket, safe='')}"
+
+
+def handoff_app_url(ticket: str) -> str:
+    """Ссылка в Android-приложение со схемой `vpnapp://`, несущая тот же билет.
+
+    Схему принимает установленное приложение; если его нет, браузер просто не
+    откроет ссылку — страница рядом объясняет, что установить его нужно из бота.
+    """
+    return f"{HANDOFF_APP_SCHEME}://handoff?ticket={quote(ticket, safe='')}"
+
+
+def render_handoff_confirm(*, ticket: str, form_action: str | None = None) -> str:
+    """Страница подтверждения входа по ссылке из бота.
+
+    GET показывает только кнопку и не расходует билет: ссылку открывают и
+    превью-боты. Вход выполняет POST-форма на тот же адрес — единственное
+    действие, которое погасит одноразовый билет.
+    """
+    template = _ENV.get_template("handoff_confirm.html")
+    return template.render(
+        **_base_context(),
+        ticket=ticket,
+        form_action=form_action or handoff_web_action(ticket),
+    )
+
+
+def render_handoff_app(*, ticket: str, app_url: str | None = None) -> str:
+    """Мост в Android-приложение: кнопка `vpnapp://handoff?ticket=...`.
+
+    Билет остаётся одноразовым и на этой странице: GET его не расходует, а
+    приложение обменивает его через тот же API бота.
+    """
+    template = _ENV.get_template("handoff_app.html")
+    return template.render(
+        **_base_context(),
+        ticket=ticket,
+        app_url=app_url or handoff_app_url(ticket),
+    )
+
+
+def render_handoff_error(*, message: str, heading: str = "Ссылка не действует") -> str:
+    """Честный экран отказа быстрого входа: без формы и без обещания сессии."""
+    template = _ENV.get_template("handoff_error.html")
+    return template.render(
+        **_base_context(),
+        heading=heading,
+        message=message,
     )
 
 

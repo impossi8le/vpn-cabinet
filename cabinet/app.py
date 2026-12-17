@@ -60,6 +60,8 @@ from cabinet.api import add_api_routes
 from cabinet.auth_mail import AuthMail, AuthMailError, RateLimited
 from cabinet.bot_client import (
     AUTH_MODE_LINK,
+    HANDOFF_AUDIENCE_ANDROID,
+    HANDOFF_AUDIENCE_WEB,
     POLL_CONFIRMED,
     POLL_DENIED,
     POLL_PENDING,
@@ -99,6 +101,8 @@ from cabinet.render import (
     CONNECT_IMPORT_TTL_MINUTES,
     DEFAULT_BUY_DAYS,
     DEFAULT_BUY_DEVICES,
+    HANDOFF_APP_PATH,
+    HANDOFF_WEB_PATH,
     PURCHASE_DEVICES,
     RATE_LIMIT_ERROR,
     REGION_UNREACHABLE,
@@ -115,6 +119,9 @@ from cabinet.render import (
     render_buy_servers,
     render_connect,
     render_connect_error,
+    render_handoff_app,
+    render_handoff_confirm,
+    render_handoff_error,
     render_import_bridge,
     render_legal,
     render_linking,
@@ -159,6 +166,30 @@ VISITOR_COOKIE = "cabinet_visitor"
 # (`example.com` зарезервирован для примеров): репозиторий публичный, и
 # настоящего домена здесь быть не может. В бою адрес приходит из конфига.
 DEFAULT_SENDER = "cabinet@example.com"
+
+# --- Android App Links ------------------------------------------------------
+#
+# `https://utilio.cc/.well-known/assetlinks.json` подтверждает, что сайт и
+# Android-приложение принадлежат одному владельцу: без этого Android не отдаст
+# приложению ссылки вида `https://utilio.cc/a/<ticket>`. Отпечаток — SHA-256
+# сертификата подписи `app-release-168.apk`, снятый apksigner; это публичный
+# отпечаток, а не секрет. Пакет и отпечаток — часть контракта с приложением и
+# меняются только вместе с релизным ключом.
+ANDROID_PACKAGE_NAME = "com.impossi8le.vpnapp"
+ANDROID_CERT_SHA256 = (
+    "3C:23:F6:0A:A7:54:EF:59:89:C7:0F:76:A2:25:1E:CF:"
+    "7C:0F:AA:D5:C1:2F:13:19:B5:4F:88:11:97:36:AA:90"
+)
+ANDROID_ASSETLINKS: list[dict[str, Any]] = [
+    {
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": ANDROID_PACKAGE_NAME,
+            "sha256_cert_fingerprints": [ANDROID_CERT_SHA256],
+        },
+    }
+]
 
 
 class AccountStore(Protocol):
@@ -793,6 +824,10 @@ def build_app(
         telegram_login=telegram_login,
         public_base=public_base,
     )
+    # Быстрый вход по одноразовым ссылкам бота (handoff) и Android-мост. Роуты
+    # берут зависимости из `app.state`, как и соседние экраны привязки: так их
+    # можно подменить в тестах, не пересобирая приложение.
+    _add_handoff_routes(app)
     _add_subscription_routes(
         app,
         store=store,
@@ -862,12 +897,26 @@ def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
                 "Disallow: /connect",
                 "Disallow: /go",
                 "Disallow: /i/",
+                "Disallow: /h/",
+                "Disallow: /a/",
                 "",
                 f"Sitemap: {origin}/sitemap.xml",
                 "",
             ]
         )
         return Response(content=body, media_type="text/plain; charset=utf-8")
+
+    @app.get("/.well-known/assetlinks.json", include_in_schema=False)
+    def assetlinks_json() -> Response:
+        """Digital Asset Links для Android App Links (utilio.cc).
+
+        Файл публичный и без сессии: его читает система Android при установке
+        приложения, чтобы разрешить открывать ссылки `https://utilio.cc/a/...`
+        в приложении. `JSONResponse` сам ставит `Content-Type: application/json`.
+        Никакого `no-store` здесь не нужно — содержимое не секрет и не зависит от
+        человека; оно одинаково для всех.
+        """
+        return JSONResponse(ANDROID_ASSETLINKS, media_type="application/json")
 
     @app.get("/6bf9dd4ae0a016be174c517f9905a2b6.txt", include_in_schema=False)
     def indexnow_key() -> Response:
@@ -1408,6 +1457,206 @@ def _telegram_finish(
     return _set_visitor_cookie(
         response, visitor, is_new=is_new, max_age=sessions.ttl, secure=_cookie_secure(request)
     )
+
+
+# --- Быстрый вход по одноразовой ссылке из бота (handoff) ------------------
+#
+# Бот выдаёт ссылку `/h/<ticket>` (веб) или `/a/<ticket>` (Android). Билет
+# одноразовый, живёт 120 секунд и хранится у бота только хешем; кабинет его не
+# запоминает. GET обязан быть безопасным: ссылку из Telegram заранее открывают
+# превью-боты, поэтому GET только спрашивает `preview` и показывает кнопку, а
+# погашение (`redeem`) происходит исключительно по POST.
+
+HANDOFF_INVALID_CODE = "handoff_invalid"
+HANDOFF_INVALID = "Ссылка истекла или уже использована. Нажмите кнопку в боте ещё раз."
+HANDOFF_BOT_UNREACHABLE = (
+    "Сервис сейчас не отвечает — проверить ссылку не удалось. Попробуйте ещё раз чуть позже."
+)
+HANDOFF_FAILED = "Не удалось войти по ссылке. Нажмите кнопку в боте ещё раз."
+
+
+def _with_handoff_headers(response: Response) -> Response:
+    """Закрыть ответ одноразовой ссылки от кеша, `Referer` и поисковиков.
+
+    Билет живёт в адресе, а после успеха в ответе едет cookie сессии: `no-store`
+    не даёт сохранить ни то, ни другое, `no-referrer` не отдаёт адрес следующему
+    сайту, а `X-Robots-Tag` просит индексаторов не заходить. Заголовки ставятся
+    на **каждый** исход, включая редирект и экраны отказа: адрес в строке
+    браузера остаётся тем же и после неудачного нажатия.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
+def _handoff_error_page(*, message: str, heading: str, status_code: int) -> HTMLResponse:
+    """Экран отказа быстрого входа с честным HTTP-статусом и теми же заголовками."""
+    return _with_handoff_headers(
+        HTMLResponse(
+            render_handoff_error(message=message, heading=heading),
+            status_code=status_code,
+        )
+    )
+
+
+def _handoff_invalid_page() -> HTMLResponse:
+    """Истёкший, использованный или незнакомый билет — 410 Gone."""
+    return _handoff_error_page(
+        message=HANDOFF_INVALID,
+        heading="Ссылка не действует",
+        status_code=410,
+    )
+
+
+def _handoff_unavailable_page() -> HTMLResponse:
+    """Бот не ответил: 503 и никакой сессии — обещать вход нечем."""
+    return _handoff_error_page(
+        message=HANDOFF_BOT_UNREACHABLE,
+        heading="Сервис временно недоступен",
+        status_code=503,
+    )
+
+
+def _handoff_failed_page() -> HTMLResponse:
+    """Расхождение контракта или отказ после погашения билета — без сессии.
+
+    502, а не 410: билет мог быть погашен, но ответ бота не назвал владельца,
+    либо аккаунт не прочитался. Человеку — тот же совет обратиться к боту, а
+    код ответа отличает это состояние от «ссылка не действует».
+    """
+    return _handoff_error_page(
+        message=HANDOFF_FAILED,
+        heading="Не удалось войти",
+        status_code=502,
+    )
+
+
+def _add_handoff_routes(app: FastAPI) -> None:
+    """Публичные роуты одноразовых ссылок бота: веб-вход и Android-мост.
+
+    Зависимости берутся из `app.state` в момент запроса — тем же приёмом, что у
+    экранов привязки. Так тест может подставить подставной публичный API, не
+    пересобирая приложение, а боевой `build_app` кладёт туда те же сервисы, что
+    и в остальные роуты.
+
+    GET ничего не погашает: только `preview` и страница с кнопкой. Погашение
+    (`redeem`) — единственный POST веб-ссылки; Android-билет расходует уже
+    установленное приложение, поэтому `/a/...` — только GET-мост.
+    """
+
+    def _preview_refusal(ticket: str, *, audience: str) -> Response | None:
+        """`None` — билет жив; иначе готовый экран отказа.
+
+        `preview` — GET и не расходует билет. `valid=False` — нормальный ответ
+        для истёкшей или уже использованной ссылки. Отказ `handoff_invalid`
+        (если бот прислал его кодом) ведёт на тот же экран 410. Прочие отказы
+        контракта не выдаём за истёкшую ссылку: это сбой, а не состояние билета.
+        """
+        try:
+            preview = app.state.telegram_auth.preview_handoff(ticket, audience=audience)
+        except BotUnreachable:
+            return _handoff_unavailable_page()
+        except BotError as exc:
+            if exc.code == HANDOFF_INVALID_CODE:
+                return _handoff_invalid_page()
+            return _handoff_failed_page()
+        if not preview.valid:
+            return _handoff_invalid_page()
+        return None
+
+    @app.get(HANDOFF_WEB_PATH + "/{ticket}", response_class=HTMLResponse, include_in_schema=False)
+    def handoff_web_page(ticket: str) -> Response:
+        """Подтверждение входа в кабинет по ссылке из бота.
+
+        Только показывает кнопку: GET не должен погашать билет, иначе превью
+        Telegram (и любой другой превью-бот) сожжёт его до того, как человек
+        нажмёт. Личность не берётся из адреса: её назовёт бот в ответе на redeem.
+        """
+        refusal = _preview_refusal(ticket, audience=HANDOFF_AUDIENCE_WEB)
+        if refusal is not None:
+            return refusal
+        return _with_handoff_headers(HTMLResponse(render_handoff_confirm(ticket=ticket)))
+
+    @app.post(HANDOFF_WEB_PATH + "/{ticket}", response_class=HTMLResponse, include_in_schema=False)
+    def handoff_web_confirm(request: Request, ticket: str) -> Response:
+        """Погасить билет и выдать сессию кабинета.
+
+        `account_id` и `chat_id` приходят **только** из ответа бота на `redeem`:
+        ни адрес, ни форма их не несут. Без обоих полей и статуса `confirmed`
+        сессия не выдаётся — догадка по `chat_id` была бы входом в обход
+        подтверждения (§3.3). Успех повторяет `_telegram_finish`: тот же шаг
+        воронки `signed_in`, те же cookie и тот же редирект на `/subscriptions`.
+
+        Отказы: `handoff_invalid` — 410, недоступность бота — 503, расхождение
+        контракта или отказ входа — 502. Ни на одном отказе cookie сессии не
+        ставится, и ни один не выходит 500. Билет не логируется.
+        """
+        try:
+            redeemed = app.state.telegram_auth.redeem_handoff(ticket, audience=HANDOFF_AUDIENCE_WEB)
+        except BotUnreachable:
+            return _handoff_unavailable_page()
+        except BotError as exc:
+            if exc.code == HANDOFF_INVALID_CODE:
+                return _handoff_invalid_page()
+            return _handoff_failed_page()
+
+        if (
+            redeemed.status != POLL_CONFIRMED
+            or redeemed.chat_id is None
+            or redeemed.account_id is None
+        ):
+            return _handoff_failed_page()
+
+        try:
+            result = app.state.signin.sign_in_with_telegram(
+                redeemed.chat_id, account_id=redeemed.account_id
+            )
+        except BotUnreachable:
+            # Билет уже погашен, а аккаунт не прочитан: сессии нет и обещать её
+            # нельзя. Текст — про сервис, а не про недействительную ссылку.
+            return _handoff_unavailable_page()
+        except SignInError:
+            # Бот назвал аккаунт, которого нет; гасить нечего — сессии не было.
+            return _handoff_failed_page()
+
+        sessions = app.state.sessions
+        visitor, is_new = _visitor_of(request)
+        _record_event(
+            app.state.store,
+            visitor=visitor,
+            step="signed_in",
+            account_id=result.account.id,
+        )
+        response = RedirectResponse("/subscriptions", status_code=303)
+        _set_session_cookie(
+            response,
+            result.session.token,
+            max_age=sessions.max_age(result.session),
+            secure=_cookie_secure(request),
+        )
+        _set_visitor_cookie(
+            response,
+            visitor,
+            is_new=is_new,
+            max_age=sessions.ttl,
+            secure=_cookie_secure(request),
+        )
+        return _with_handoff_headers(response)
+
+    @app.get(HANDOFF_APP_PATH + "/{ticket}", response_class=HTMLResponse, include_in_schema=False)
+    def handoff_app_page(ticket: str) -> Response:
+        """Мост в Android: страница с кнопкой `vpnapp://handoff?ticket=...`.
+
+        GET, как и у веб-ссылки, только проверяет билет (`audience="android"`) и
+        ничего не погашает: обмен делает само приложение через API бота. Если
+        билет не для Android, `preview` вернёт `valid=False`, и страницы с
+        кнопкой не будет — чужой аудитории билет не показываем.
+        """
+        refusal = _preview_refusal(ticket, audience=HANDOFF_AUDIENCE_ANDROID)
+        if refusal is not None:
+            return refusal
+        return _with_handoff_headers(HTMLResponse(render_handoff_app(ticket=ticket)))
 
 
 def _login_refusal(

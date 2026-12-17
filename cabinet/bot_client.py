@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import re
 import secrets
@@ -70,6 +71,12 @@ __all__ = [
     "BotUnreachable",
     "Challenge",
     "CurrentSession",
+    "HANDOFF_AUDIENCE_ANDROID",
+    "HANDOFF_AUDIENCE_WEB",
+    "HANDOFF_PREVIEW_PATH",
+    "HANDOFF_REDEEM_PATH",
+    "HandoffPreview",
+    "HandoffRedeem",
     "IssuedSession",
     "LoginLink",
     "LoginPoll",
@@ -128,6 +135,47 @@ BOT_PUBLIC_BASE_ENV = "BOT_PUBLIC_BASE"
 
 AUTH_LINK_PATH = "/api/v1/auth/link"
 AUTH_POLL_PATH = "/api/v1/auth/poll"
+
+# Одноразовые билеты быстрого входа bot -> cabinet / Android (handoff). Билет
+# живёт 120 секунд и хранится у бота только sha256-хешем; кабинет его не хранит
+# вовсе и не логирует. Аудитория — часть контракта: билет для веба нельзя
+# обменять на сессию Android-моста и наоборот.
+HANDOFF_PREVIEW_PATH = "/api/v1/auth/handoff/preview"
+HANDOFF_REDEEM_PATH = "/api/v1/auth/handoff/redeem"
+HANDOFF_AUDIENCE_WEB = "web"
+HANDOFF_AUDIENCE_ANDROID = "android"
+
+# httpx на уровне INFO печатает полный URL запроса. У preview билет едет в
+# query-параметре `ticket`, поэтому INFO-строка httpx содержала бы
+# предъявительский билет. Фильтр вычищает значение `ticket` из аргументов
+# записей журнала httpx (URL приходит объектом `httpx.URL`), не отключая журнал
+# целиком; остальные сообщения и параметры не меняются. Своих записей с билетом
+# кабинет не ведёт.
+_TICKET_QUERY_RE = re.compile(r"([?&]ticket=)[^&\s\"]+")
+
+
+def _redact_ticket(value: object) -> object:
+    """Заменить значение `ticket` в строке/URL на `***`, не трогая остальное."""
+    if isinstance(value, (str, httpx.URL)):
+        text = str(value)
+        cleaned = _TICKET_QUERY_RE.sub(r"\1***", text)
+        if cleaned != text:
+            return cleaned
+    return value
+
+
+class _NoTicketInHttpLogs(logging.Filter):
+    """Не дать httpx залогировать значение одноразового билета из query-строки."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(_redact_ticket(arg) for arg in record.args)
+        elif isinstance(record.args, dict):
+            record.args = {key: _redact_ticket(value) for key, value in record.args.items()}
+        return True
+
+
+logging.getLogger("httpx").addFilter(_NoTicketInHttpLogs())
 
 # Режим челленджа (§5 контракта). Один флоу обслуживает две операции, и различие
 # между ними — ровно в том, что происходит на подтверждении:
@@ -1821,6 +1869,54 @@ def _optional_int(value: Any) -> int | None:
         return None
 
 
+@dataclass(frozen=True)
+class HandoffPreview:
+    """Ответ `GET /api/v1/auth/handoff/preview` — жив ли билет.
+
+    Предпросмотр ничего не расходует: Telegram и браузеры заходят по ссылке
+    заранее, и такой GET не должен сжигать одноразовый билет. `valid=False`
+    (или отсутствие поля) — обычное состояние истёкшей/использованной ссылки, а
+    не ошибка запроса. `expires_at` приходит только у живой ссылки и нужен лишь
+    для возможной подсказки; трактовать его как разрешение на вход нельзя —
+    окончательно решает `redeem`.
+    """
+
+    valid: bool = False
+    expires_at: datetime | None = None
+
+    @classmethod
+    def from_api(cls, raw: dict[str, Any]) -> HandoffPreview:
+        """Собрать ответ бота, не доверяя его форме: пропавшее `valid` — не живой билет."""
+        return cls(
+            # Строго `is True`: неожиданное значение — не разрешение на вход.
+            valid=raw.get("valid") is True,
+            expires_at=_parse_datetime(raw.get("expires_at")),
+        )
+
+
+@dataclass(frozen=True)
+class HandoffRedeem:
+    """Ответ `POST /api/v1/auth/handoff/redeem` — погашенный билет.
+
+    `account_id` и `chat_id` — единственный источник личности при быстром входе:
+    их назвал бот после одноразового обмена, и кабинет не выводит аккаунт из
+    ссылки или формы. Отсутствие любого из полей — расхождение контракта, а не
+    повод подставить догадку.
+    """
+
+    status: str = ""
+    chat_id: int | None = None
+    account_id: int | None = None
+
+    @classmethod
+    def from_api(cls, raw: dict[str, Any]) -> HandoffRedeem:
+        return cls(
+            status=str(raw.get("status", "")),
+            chat_id=_optional_int(raw.get("chat_id")),
+            account_id=_optional_int(raw.get("account_id")),
+        )
+
+
 @dataclass
 class Challenge:
     """Начатый челлендж входа: секрет, ссылка и срок. Живёт только в памяти.
@@ -2012,6 +2108,40 @@ class TelegramAuthClient:
                 "POST",
                 AUTH_POLL_PATH,
                 json={"public_code": public_code, "secret": secret, "device_nonce": device_nonce},
+            )
+        )
+
+    def preview_handoff(
+        self, ticket: str, *, audience: str = HANDOFF_AUDIENCE_WEB
+    ) -> HandoffPreview:
+        """Проверить одноразовую ссылку из бота, **не расходуя** её.
+
+        GET с билетом в параметрах запроса — так велит контракт бота. Билет не
+        пишется в журнал кабинета: он даёт войти, пока живой, и в логах ему
+        делать нечего. Ошибка `handoff_invalid` (410) приходит сюда `BotError`,
+        как и у остальных методов; `valid=False` в ответе 200 — тоже нормальный
+        исход для истёкшей или уже использованной ссылки.
+        """
+        return HandoffPreview.from_api(
+            self._request(
+                "GET",
+                HANDOFF_PREVIEW_PATH,
+                params={"ticket": ticket, "audience": audience},
+            )
+        )
+
+    def redeem_handoff(self, ticket: str, *, audience: str = HANDOFF_AUDIENCE_WEB) -> HandoffRedeem:
+        """Погасить одноразовую ссылку и получить подтверждённого владельца.
+
+        Билет едет телом POST, а не адресом: он одноразовый и предъявительский.
+        Отказы (`handoff_invalid`, 410) и недоступность бота приходят теми же
+        `BotError`/`BotUnreachable`, что у соседних методов, — разбор общий.
+        """
+        return HandoffRedeem.from_api(
+            self._request(
+                "POST",
+                HANDOFF_REDEEM_PATH,
+                json={"ticket": ticket, "audience": audience},
             )
         )
 

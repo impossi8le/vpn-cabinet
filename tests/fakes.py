@@ -28,6 +28,7 @@ from cabinet.accounts import Account
 from cabinet.bot_client import (
     AUTH_MODE_LINK,
     AUTH_MODE_LOGIN,
+    HANDOFF_AUDIENCE_WEB,
     ORDER_CANCELLED,
     ORDER_COMPLETED,
     ORDER_PENDING,
@@ -35,6 +36,8 @@ from cabinet.bot_client import (
     POLL_DENIED,
     POLL_PENDING,
     BotError,
+    HandoffPreview,
+    HandoffRedeem,
     LoginLink,
     LoginPoll,
     Order,
@@ -728,6 +731,10 @@ class FakeTelegramAuth:
     # должен, и не ходил лишний раз.
     link_calls: list[dict] = field(default_factory=list)
     poll_calls: list[dict] = field(default_factory=list)
+    # Одноразовые билеты handoff: токен -> {audience, chat_id, account_id, used}.
+    # Стенду и тестам они нужны, только если флоу быстрого входа проигрывается
+    # целиком; по умолчанию пусто, и preview честно отвечает `valid=False`.
+    handoff_tickets: dict[str, dict] = field(default_factory=dict)
     _challenges: dict[str, dict] = field(default_factory=dict, init=False, repr=False)
 
     def start_login(
@@ -768,6 +775,43 @@ class FakeTelegramAuth:
                 raise BotError("nonce_mismatch", "код не совпал", status=409)
             return LoginPoll(status=POLL_CONFIRMED, chat_id=state["chat_id"])
         return LoginPoll(status=state["decision"], retry_after_ms=1000)
+
+    def issue_handoff(
+        self,
+        ticket: str,
+        *,
+        audience: str = HANDOFF_AUDIENCE_WEB,
+        chat_id: int | None = None,
+        account_id: int | None = None,
+    ) -> None:
+        """Выдать одноразовый билет — как это делает бот в ответ на кнопку."""
+        self.handoff_tickets[ticket] = {
+            "audience": audience,
+            "chat_id": chat_id if chat_id is not None else self.chat_id,
+            "account_id": account_id,
+            "used": False,
+        }
+
+    def preview_handoff(
+        self, ticket: str, *, audience: str = HANDOFF_AUDIENCE_WEB
+    ) -> HandoffPreview:
+        """Предпросмотр билета без погашения: чужой аудитории и использованный — не живы."""
+        state = self.handoff_tickets.get(ticket)
+        if state is None or state["audience"] != audience or state["used"]:
+            return HandoffPreview(valid=False)
+        return HandoffPreview(valid=True)
+
+    def redeem_handoff(self, ticket: str, *, audience: str = HANDOFF_AUDIENCE_WEB) -> HandoffRedeem:
+        """Погасить билет ровно один раз; повтор и чужая аудитория — `handoff_invalid`."""
+        state = self.handoff_tickets.get(ticket)
+        if state is None or state["audience"] != audience or state["used"]:
+            raise BotError("handoff_invalid", "билет не найден, истёк или использован", status=410)
+        state["used"] = True
+        return HandoffRedeem(
+            status=POLL_CONFIRMED,
+            chat_id=state["chat_id"],
+            account_id=state["account_id"],
+        )
 
     def confirm(self, public_code: str, *, chat_id: int | None = None) -> None:
         """Имитировать подтверждение в Telegram — «человек нажал кнопку»."""
