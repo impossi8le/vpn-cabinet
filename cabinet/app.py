@@ -44,6 +44,7 @@ import hmac
 import inspect
 import json
 import logging
+import os
 import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -858,6 +859,9 @@ def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
                 "Disallow: /account",
                 "Disallow: /region",
                 "Disallow: /payments",
+                "Disallow: /connect",
+                "Disallow: /go",
+                "Disallow: /i/",
                 "",
                 f"Sitemap: {origin}/sitemap.xml",
                 "",
@@ -2504,7 +2508,12 @@ def _safe_openvpn_download_url(raw: str) -> str | None:
     return raw.strip()
 
 
-_IMPORT_TOKEN_SECRET = secrets.token_bytes(32)
+_INTERNAL_SECRET = os.environ.get("CABINET_INTERNAL_SECRET", "")
+_IMPORT_TOKEN_SECRET = (
+    hmac.new(_INTERNAL_SECRET.encode(), b"utilio-import-profile-v1", hashlib.sha256).digest()
+    if _INTERNAL_SECRET
+    else secrets.token_bytes(32)
+)
 
 
 def _make_import_token(account_id: int, subscription_id: str, *, expires_at: datetime) -> str:

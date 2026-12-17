@@ -106,6 +106,9 @@ def test_robots_and_sitemap() -> None:
     assert "text/plain" in robots.headers["content-type"]
     assert f"Sitemap: {ORIGIN}/sitemap.xml" in robots.text
     assert "Disallow: /subscriptions" in robots.text
+    assert "Disallow: /connect" in robots.text
+    assert "Disallow: /go" in robots.text
+    assert "Disallow: /i/" in robots.text
 
     sitemap = client.get("/sitemap.xml")
     assert sitemap.status_code == 200
