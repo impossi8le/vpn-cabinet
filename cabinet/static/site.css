@@ -90,7 +90,7 @@ button, input { font: inherit; }
 .route-card__count { font-size: 13px; color: var(--ice); }
 .route-list { list-style: none; margin: 18px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .route { display: flex; align-items: center; gap: 13px; padding: 12px 14px; border: 1px solid var(--hairline); border-radius: 12px; background: rgba(10, 12, 16, 0.52); }
-.route__flag { font-size: 22px; line-height: 1; }
+.route__flag { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--void); color: var(--ice); font-family: "JetBrains Mono", Consolas, ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; }
 .route__name { font-weight: 590; }
 .route__code { margin-left: auto; font-family: "JetBrains Mono", Consolas, ui-monospace, monospace; font-size: 11px; letter-spacing: .12em; color: var(--ash); }
 .route-card__foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid var(--hairline); padding-top: 16px; }
