@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Ссылка не работает{% endblock %}
+{% block content %}
+<div class="nav">
+  <a class="back" href="/connect">‹ Подключение</a>
+  <span class="t">Ссылка не работает</span>
+  <span class="side"></span>
+</div>
+<h1>Ссылка не работает</h1>
+<p class="lead">{{ message }}</p>
+<a class="btn btn-p" href="/connect">Открыть экран подключения</a>
+{% endblock %}

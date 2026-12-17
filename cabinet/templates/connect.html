@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Подключить VPN{% endblock %}
+{% block content %}
+<div class="nav">
+  <a class="back" href="/subscriptions">‹ Назад</a>
+  <span class="t">Подключение</span>
+  <span class="side"></span>
+</div>
+
+<h1>Подключить VPN</h1>
+<p class="lead">Три шага — и готово. Выберите устройство: подсказки ниже подстроятся под него.</p>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% if primary %}
+<div class="card connect-active">
+  <div class="money-row">
+    <span class="money-k">Ваш профиль</span>
+    <span class="money-v">{{ primary.name }}</span>
+  </div>
+  <p class="money-note">Действует до {{ primary.end_date }}{% if primary.days_left %} · ещё {{ primary.days_left }}{% endif %}</p>
+  <a class="btn btn-p" href="{{ primary.import_uri }}">Открыть в OpenVPN Connect</a>
+  <a class="btn btn-g" href="{{ primary.download_url }}">Скачать .ovpn</a>
+  <p class="micro">Кнопка сработает, если OpenVPN Connect уже установлен. Если нет — установите его по ссылке в шаге 1.</p>
+</div>
+{% else %}
+<div class="card empty connect-empty">
+  <p class="empty-t">Активной подписки пока нет</p>
+  <p class="empty-s">Начните с 7 дней бесплатно или выберите тариф. Профиль появится здесь сразу после выдачи.</p>
+  <a class="btn btn-p" href="/buy/confirm?days=7&amp;devices=1&amp;free=1">Начать 7 дней бесплатно</a>
+  <a class="btn btn-g" href="/buy">Выбрать тариф</a>
+</div>
+{% endif %}
+
+<div class="devtabs">
+  <input class="devtabs__input" type="radio" name="devtab" id="devtab-android" value="android" checked>
+  <input class="devtabs__input" type="radio" name="devtab" id="devtab-ios" value="ios">
+  <input class="devtabs__input" type="radio" name="devtab" id="devtab-windows" value="windows">
+  <input class="devtabs__input" type="radio" name="devtab" id="devtab-macos" value="macos">
+  <div class="devtabs__labels" role="tablist" aria-label="Выберите устройство">
+    <label for="devtab-android">Android</label>
+    <label for="devtab-ios">iPhone</label>
+    <label for="devtab-windows">Windows</label>
+    <label for="devtab-macos">macOS</label>
+  </div>
+  <div class="devtabs__panels">
+    <section class="devtabs__panel devtabs__panel--android" aria-label="Android">
+      <h2 class="devtabs__title">Android</h2>
+      <ol class="steps-3">
+        <li class="steps-3__item"><span class="steps-3__n">1</span><div class="steps-3__body"><b>Установите приложение.</b> Откройте страницу загрузки и разрешите установку из этого источника.<br><a class="btn btn-g btn-sm" href="{{ android_url }}" target="_blank" rel="noopener">Скачать приложение</a></div></li>
+        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body"><b>Войдите в приложение</b> тем же способом, что и в кабинете, — по почте или через Telegram.</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body"><b>Нажмите «Подключить».</b> Сервер и профиль уже внутри.</div></li>
+      </ol>
+      <p class="connect-alt">Или установите <a href="{{ play_url }}" target="_blank" rel="noopener">OpenVPN Connect</a> и импортируйте .ovpn вручную.</p>
+    </section>
+
+    <section class="devtabs__panel devtabs__panel--ios" aria-label="iPhone и iPad">
+      <h2 class="devtabs__title">iPhone и iPad</h2>
+      <ol class="steps-3">
+        <li class="steps-3__item"><span class="steps-3__n">1</span><div class="steps-3__body">Установите <a href="{{ app_store_url }}" target="_blank" rel="noopener">OpenVPN Connect</a> из App Store.</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите <a href="{{ primary.import_uri }}">«Открыть в OpenVPN Connect»</a> — профиль импортируется.{% else %}Оформите подписку — и нажмите «Открыть в OpenVPN Connect» вверху.{% endif %}</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body">Вернитесь в OpenVPN Connect и нажмите «Подключиться».</div></li>
+      </ol>
+      <p class="connect-alt">Если кнопка не сработала: скачайте .ovpn, откройте файл и выберите «Поделиться» → OpenVPN → «Добавить».</p>
+    </section>
+
+    <section class="devtabs__panel devtabs__panel--windows" aria-label="Windows">
+      <h2 class="devtabs__title">Windows</h2>
+      <ol class="steps-3">
+        <li class="steps-3__item"><span class="steps-3__n">1</span><div class="steps-3__body">Установите <a href="{{ openvpn_client_url }}" target="_blank" rel="noopener">OpenVPN Connect для Windows</a> с официального сайта.</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите <a href="{{ primary.import_uri }}">«Открыть в OpenVPN Connect»</a> — профиль импортируется.{% else %}Оформите подписку — и нажмите «Открыть в OpenVPN Connect» вверху.{% endif %}</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body">В OpenVPN Connect нажмите <b>Connect</b>.</div></li>
+      </ol>
+      <p class="connect-alt">Если кнопка не сработала: скачайте .ovpn и откройте его в OpenVPN Connect через <b>Import Profile / File</b>. <a href="{{ windows_gif_url }}" target="_blank" rel="noopener">GIF-инструкция</a>.</p>
+    </section>
+
+    <section class="devtabs__panel devtabs__panel--macos" aria-label="macOS">
+      <h2 class="devtabs__title">macOS</h2>
+      <ol class="steps-3">
+        <li class="steps-3__item"><span class="steps-3__n">1</span><div class="steps-3__body">Установите <a href="{{ tunnelblick_url }}" target="_blank" rel="noopener">Tunnelblick</a> или <a href="{{ openvpn_client_url }}" target="_blank" rel="noopener">OpenVPN Connect</a>.</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите <a href="{{ primary.import_uri }}">«Открыть в OpenVPN Connect»</a> или скачайте .ovpn и откройте файл.{% else %}Оформите подписку — и нажмите «Открыть в OpenVPN Connect» вверху.{% endif %}</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body">Подключитесь в приложении или через значок Tunnelblick в строке меню.</div></li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+{% if primary %}
+<div class="card connect-qr-card">
+  <p class="group-t">Подключить на телефоне</p>
+  <div class="connect-qr">{{ qr_svg | safe }}</div>
+  <p class="money-note">Отсканируйте QR-код камерой телефона. Откроется страница, с которой профиль импортируется в OpenVPN Connect.</p>
+</div>
+{% endif %}
+
+{% if active_items|length > 1 %}
+<div class="card">
+  <p class="group-t">Другие активные профили</p>
+  <ul class="connect-list">
+    {% for item in active_items[1:] %}
+    <li><span>{{ item.name }}</span> <a href="{{ item.import_uri }}">Открыть</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<p class="micro">Не получилось? Напишите <a href="{{ support_url }}" target="_blank" rel="noopener">@FreeVPNHelp_bot</a> — подскажем.</p>
+
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var id = /iPhone|iPad|iPod/i.test(ua) ? "devtab-ios" :
+           /Android/i.test(ua) ? "devtab-android" :
+           /Windows/i.test(ua) ? "devtab-windows" :
+           /Macintosh|Mac OS X/i.test(ua) ? "devtab-macos" : null;
+  if (!id) return;
+  var input = document.getElementById(id);
+  if (input) input.checked = true;
+})();
+</script>
+{% endblock %}

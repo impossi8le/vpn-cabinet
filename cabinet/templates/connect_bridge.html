@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Импорт профиля{% endblock %}
+{% block content %}
+<div class="nav">
+  <a class="back" href="/connect">‹ Подключение</a>
+  <span class="t">Импорт профиля</span>
+  <span class="side"></span>
+</div>
+
+<h1>Профиль готов</h1>
+<p class="lead">Нажмите кнопку — откроется OpenVPN Connect и предложит импортировать профиль «{{ name }}».</p>
+
+<div class="card connect-active">
+  <a class="btn btn-p" href="{{ import_uri }}">Открыть в OpenVPN Connect</a>
+  <a class="btn btn-g" href="{{ download_url }}">Скачать .ovpn</a>
+  <p class="micro">Ссылка действует {{ expires_text }} и даёт доступ к вашему профилю. Не пересылайте её.</p>
+</div>
+
+<div class="card">
+  <p class="group-t">Если OpenVPN Connect ещё не установлен</p>
+  <p class="money-note"><a href="{{ app_store_url }}" target="_blank" rel="noopener">App Store</a> · <a href="{{ play_url }}" target="_blank" rel="noopener">Google Play</a> · <a href="{{ openvpn_client_url }}" target="_blank" rel="noopener">Windows и macOS</a></p>
+</div>
+
+<p class="micro">Если кнопка не сработала — скачайте .ovpn и откройте файл вручную. Нужна помощь? <a href="{{ support_url }}" target="_blank" rel="noopener">@FreeVPNHelp_bot</a>.</p>
+{% endblock %}

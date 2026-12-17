@@ -2093,3 +2093,98 @@ def render_site(page: str, public_base: str = "") -> str:
         jsonld_tariffs=_site_jsonld("tariffs", origin, tariffs, SITE_TARIFF_FAQ),
         jsonld_faq=_site_jsonld("faq", origin, tariffs, SITE_FAQ),
     )
+
+
+# ---------------------------------------------------------------------------
+# Быстрое подключение: /connect и одноразовый мост /i/<token>.
+#
+# Ключевая идея: OpenVPN Connect (3.3.6+) понимает ссылку
+#   openvpn://import-profile/<https-URL>
+# и сам скачивает/импортирует .ovpn. Наш /connect генерирует короткоживущий
+# подписанный URL /i/<token>/config; /i/<token> — HTML-мост для QR и телефона.
+# ---------------------------------------------------------------------------
+
+CONNECT_IMPORT_TTL_MINUTES = 30
+
+
+def _connect_item(view: SubscriptionView, token: str) -> dict[str, object]:
+    """Поля одной активной подписки для экрана подключения."""
+    import_url = f"{SITE_ORIGIN}/i/{token}/config"
+    return {
+        "id": view.id,
+        "name": view.name,
+        "end_date": _end_date_text(view),
+        "days_left": _pluralize_days(view.days_left) if view.days_left is not None else None,
+        "download_url": f"{CONFIG_DOWNLOAD_BASE}/{view.id}/config",
+        "import_uri": f"openvpn://import-profile/{import_url}",
+        "bridge_url": f"{SITE_ORIGIN}/i/{token}",
+    }
+
+
+def render_connect(
+    views: list[SubscriptionView],
+    *,
+    tokens: dict[str, str] | None = None,
+    error: str | None = None,
+) -> str:
+    """Экран «Подключить VPN»: активный профиль, устройство, 3 шага.
+
+    `tokens` — подписанные короткоживущие токены из app.py; без токена
+    подписка остаётся видимой, но кнопка импорта не рисуется (ссылка не
+    должна угадываться). QR кодирует HTTPS-мост, а не openvpn://: штатная
+    камера телефона открывает HTTPS уверенно, а мост уже ведёт в клиент.
+    """
+    tokens = tokens or {}
+    active = [view for view in sort_views(views) if view.is_usable]
+    items = [_connect_item(view, tokens[view.id]) for view in active if view.id in tokens]
+    primary = items[0] if items else None
+    qr_svg = ""
+    if primary is not None:
+        import segno
+
+        qr = segno.make(str(primary["bridge_url"]), error="m")
+        qr_svg = qr.svg_inline(scale=2, border=2, dark="#E8ECF2", light="#0A0C10")
+    template = _ENV.get_template("connect.html")
+    return template.render(
+        **_base_context(),
+        primary=primary,
+        active_items=items,
+        qr_svg=qr_svg,
+        error=error,
+        support_url=SITE_SUPPORT_URL,
+        android_url=SITE_ANDROID_URL,
+        app_store_url="https://apps.apple.com/ru/app/openvpn-connect/id590379981",
+        play_url="https://play.google.com/store/apps/details?id=net.openvpn.openvpn",
+        openvpn_client_url="https://openvpn.net/client/",
+        tunnelblick_url="https://tunnelblick.net/downloads.html",
+        windows_gif_url="https://193-233-245-95.sslip.io/media/openvpn-windows-real-steps-16x9.gif",
+    )
+
+
+def render_import_bridge(
+    *,
+    name: str,
+    import_uri: str,
+    download_url: str,
+    expires_text: str,
+) -> str:
+    """HTML-мост /i/<token>: кнопка openvpn:// + ручной импорт."""
+    return _ENV.get_template("connect_bridge.html").render(
+        **_base_context(),
+        name=name,
+        import_uri=import_uri,
+        download_url=download_url,
+        expires_text=expires_text,
+        app_store_url="https://apps.apple.com/ru/app/openvpn-connect/id590379981",
+        play_url="https://play.google.com/store/apps/details?id=net.openvpn.openvpn",
+        openvpn_client_url="https://openvpn.net/client/",
+        support_url=SITE_SUPPORT_URL,
+    )
+
+
+def render_connect_error(message: str) -> str:
+    """Экран истёкшей/неверной ссылки импорта (410)."""
+    return _ENV.get_template("connect_error.html").render(
+        **_base_context(),
+        message=message,
+    )

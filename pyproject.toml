@@ -13,6 +13,8 @@ dependencies = [
     # отказом, — и это выяснилось на чистом раннере: локально пакет был в
     # окружении случайно, в зависимостях его не было.
     "python-multipart>=0.0.9",
+    # QR-код для /connect: чистая Python-библиотека без Pillow.
+    "segno>=1.6",
 ]
 
 [project.optional-dependencies]

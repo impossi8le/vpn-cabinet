@@ -38,6 +38,9 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import inspect
 import json
 import logging
@@ -45,7 +48,7 @@ import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Protocol
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlsplit
 
 from fastapi import Body, FastAPI, Form, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -92,6 +95,7 @@ from cabinet.pending_mail import PendingMail
 from cabinet.pricing import PRICES, calculate_price
 from cabinet.render import (
     BUY_DONE_URL,
+    CONNECT_IMPORT_TTL_MINUTES,
     DEFAULT_BUY_DAYS,
     DEFAULT_BUY_DEVICES,
     PURCHASE_DEVICES,
@@ -108,6 +112,9 @@ from cabinet.render import (
     render_buy_done,
     render_buy_pay,
     render_buy_servers,
+    render_connect,
+    render_connect_error,
+    render_import_bridge,
     render_legal,
     render_linking,
     render_login,
@@ -2312,6 +2319,227 @@ def _add_subscription_routes(
             media_type=download.content_type,
             headers={"Content-Disposition": f'attachment; filename="{download.filename}"'},
         )
+
+    @app.get("/connect", response_class=HTMLResponse)
+    def connect_page(request: Request) -> Response:
+        """Экран «Подключить VPN»: профиль, устройство, один тап в OpenVPN Connect."""
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return RedirectResponse("/login", status_code=303)
+        try:
+            account = store.find_by_id(view.account_id)
+        except BotUnreachable:
+            return _unreachable_screen(SUBSCRIPTIONS_ERROR)
+        if account is None:
+            sessions.sign_out(request.cookies.get(COOKIE_NAME))
+            return RedirectResponse("/login", status_code=303)
+        error = None
+        try:
+            raw = store.subscriptions_for(view.account_id)
+        except Exception:  # noqa: BLE001 - сбой хранилища переводим в экран
+            views: list[SubscriptionView] = []
+            error = SUBSCRIPTIONS_ERROR
+        else:
+            views = subscription_views(raw, now=clock())
+        expires_at = clock() + timedelta(minutes=CONNECT_IMPORT_TTL_MINUTES)
+        tokens = {
+            item.id: _make_import_token(view.account_id, item.id, expires_at=expires_at)
+            for item in views
+            if item.is_usable
+        }
+        visitor, is_new = _visitor_of(request)
+        _record_event(store, visitor=visitor, step="connect_viewed", account_id=view.account_id)
+        response = HTMLResponse(render_connect(views, tokens=tokens, error=error))
+        return _set_visitor_cookie(
+            response,
+            visitor,
+            is_new=is_new,
+            max_age=sessions.ttl,
+            secure=_cookie_secure(request),
+        )
+
+    @app.get("/i/{token}", response_class=HTMLResponse)
+    def import_bridge(token: str) -> Response:
+        """HTML-мост для QR/телефона: кнопка openvpn:// и запасной .ovpn."""
+        parsed = _read_import_token(token, now=clock())
+        if parsed is None:
+            return HTMLResponse(
+                render_connect_error(
+                    "Ссылка устарела или неверна. Откройте экран подключения заново — "
+                    "он выдаст новую."
+                ),
+                status_code=410,
+                headers={"Cache-Control": "no-store"},
+            )
+        account_id, subscription_id, expires_at = parsed
+        try:
+            raw = store.subscriptions_for(account_id)
+            views = subscription_views(raw, now=clock())
+        except Exception:  # noqa: BLE001
+            return HTMLResponse(
+                render_connect_error(
+                    "Не удалось получить профиль. Попробуйте ещё раз из кабинета."
+                ),
+                status_code=503,
+            )
+        chosen = _find_subscription(views, subscription_id)
+        if chosen is None or not chosen.is_usable:
+            return HTMLResponse(
+                render_connect_error(
+                    "Профиль больше не активен. Откройте экран подключения, "
+                    "чтобы увидеть актуальный."
+                ),
+                status_code=410,
+            )
+        file_url = f"{SITE_ORIGIN}/i/{token}/config"
+        import_uri = "openvpn://import-profile/" + file_url
+        minutes = max(1, int((expires_at - clock()).total_seconds() // 60))
+        return HTMLResponse(
+            render_import_bridge(
+                name=chosen.name,
+                import_uri=import_uri,
+                download_url=file_url,
+                expires_text=f"ещё {minutes} мин.",
+            ),
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get("/i/{token}/config")
+    async def import_config(token: str) -> Response:
+        """Отдать .ovpn по подписанному токену — без cookie (для OpenVPN Connect)."""
+        parsed = _read_import_token(token, now=clock())
+        if parsed is None:
+            return HTMLResponse(
+                render_connect_error(
+                    "Ссылка устарела или неверна. Откройте экран подключения заново — "
+                    "он выдаст новую."
+                ),
+                status_code=410,
+            )
+        account_id, subscription_id, _expires_at = parsed
+        try:
+            raw = store.subscriptions_for(account_id)
+            views = subscription_views(raw, now=clock())
+        except Exception:  # noqa: BLE001
+            return HTMLResponse(
+                render_connect_error(
+                    "Не удалось получить профиль. Попробуйте ещё раз из кабинета."
+                ),
+                status_code=503,
+            )
+        chosen = _find_subscription(views, subscription_id)
+        if chosen is None or not chosen.is_usable:
+            return HTMLResponse(
+                render_connect_error(
+                    "Профиль больше не активен. Откройте экран подключения, "
+                    "чтобы увидеть актуальный."
+                ),
+                status_code=410,
+            )
+        try:
+            download = await configs.download(
+                account_id=account_id,
+                config_id=subscription_id,
+                subscription=chosen,
+            )
+        except (BotUnreachable, ConfigError):
+            return HTMLResponse(
+                render_connect_error(
+                    "Не удалось получить конфигурацию. Попробуйте ещё раз из кабинета."
+                ),
+                status_code=503,
+            )
+        return Response(
+            content=download.content,
+            media_type=download.content_type,
+            headers={
+                "Content-Disposition": f'attachment; filename="{download.filename}"',
+                "Cache-Control": "no-store",
+                "X-Robots-Tag": "noindex, nofollow",
+            },
+        )
+
+    @app.get("/go", response_class=HTMLResponse)
+    def go_bridge(u: str = Query(default="")) -> Response:
+        """Публичный мост из кнопки бота в OpenVPN Connect (только наш download-хост)."""
+        target = _safe_openvpn_download_url(u)
+        if target is None:
+            return HTMLResponse(
+                render_connect_error(
+                    "Ссылка не распознана. Откройте личный кабинет и экран подключения."
+                ),
+                status_code=400,
+            )
+        return HTMLResponse(
+            render_import_bridge(
+                name="VPN-профиль",
+                import_uri="openvpn://import-profile/" + target,
+                download_url=target,
+                expires_text="ограниченное время",
+            ),
+            headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"},
+        )
+
+
+_OPENVPN_DOWNLOAD_HOSTS = ("ddlink.work.gd",)
+
+
+def _safe_openvpn_download_url(raw: str) -> str | None:
+    """Разрешить только HTTPS-ссылку на известный download-хост для /go.
+
+    /go — публичный мост из кнопки бота в OpenVPN Connect. Без ограничения
+    он превратился бы в open redirect: кто угодно мог бы прикрыться доменом
+    utilio.cc, чтобы подсунуть чужой профиль. Пускаем только свой download-
+    хост и только путь /openvpn-download/."""
+    try:
+        parts = urlsplit((raw or "").strip())
+    except ValueError:
+        return None
+    if parts.scheme != "https" or parts.username or parts.password:
+        return None
+    host = (parts.hostname or "").lower()
+    allowed = any(host == h or host.endswith("." + h) for h in _OPENVPN_DOWNLOAD_HOSTS)
+    if not allowed or not parts.path.startswith("/openvpn-download/"):
+        return None
+    return raw.strip()
+
+
+_IMPORT_TOKEN_SECRET = secrets.token_bytes(32)
+
+
+def _make_import_token(account_id: int, subscription_id: str, *, expires_at: datetime) -> str:
+    """Короткоживущий подписанный токен для /i/<token>/config.
+
+    Токен нужен OpenVPN Connect: клиент не умеет cookie кабинета и скачивает
+    профиль по обычному HTTPS-адресу. Подпись не даёт перебирать чужие
+    account_id/subscription_id; срок ограничен CONNECT_IMPORT_TTL_MINUTES.
+    """
+    payload = json.dumps(
+        {"a": account_id, "s": subscription_id, "e": int(expires_at.timestamp())},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    body = base64.urlsafe_b64encode(payload).rstrip(b"=").decode("ascii")
+    sig = hmac.new(_IMPORT_TOKEN_SECRET, body.encode("ascii"), hashlib.sha256).hexdigest()[:32]
+    return f"{body}.{sig}"
+
+
+def _read_import_token(token: str, *, now: datetime) -> tuple[int, str, datetime] | None:
+    """Проверить подпись и срок; вернуть (account_id, subscription_id, expires_at)."""
+    try:
+        body, sig = token.rsplit(".", 1)
+        expected = hmac.new(_IMPORT_TOKEN_SECRET, body.encode("ascii"), hashlib.sha256).hexdigest()[
+            :32
+        ]
+        if not hmac.compare_digest(sig, expected):
+            return None
+        payload = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
+        data = json.loads(payload)
+        expires_at = datetime.fromtimestamp(int(data["e"]), UTC)
+        if expires_at <= now:
+            return None
+        return int(data["a"]), str(data["s"]), expires_at
+    except Exception:  # noqa: BLE001 - любой мусор в ссылке = недействительная ссылка
+        return None
 
 
 def _find_subscription(
