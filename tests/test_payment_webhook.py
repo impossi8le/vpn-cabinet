@@ -206,9 +206,10 @@ def test_confirmed_payment_issues_configs_and_sends_letter() -> None:
     assert filename == "cfg-1.ovpn"
     assert content == b"client\nremote cfg-1\n"
     assert mime == "application/x-openvpn-profile"
-    # Ссылок вместо файла в письме нет: ссылка требует сессии кабинета, а из
-    # почтового клиента человек приходит без неё.
-    assert "http" not in str(message["body"])
+    # Главный путь — файл во вложении. Ссылка на /connect — лишь дополнительный
+    # быстрый путь: там кнопка «Открыть в OpenVPN Connect» (после входа в кабинет).
+    assert message["attachments"]
+    assert "https://utilio.cc/connect" in str(message["body"])
 
 
 def test_repeat_of_the_same_notification_sends_nothing_twice() -> None:

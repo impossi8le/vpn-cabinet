@@ -14,6 +14,10 @@
    письма нет, и обещать его там нечем. #}
 <h1>{{ title }}</h1>
 <p class="lead">{{ note }}</p>
+{% if state == "paid" and not happ_links %}
+<a class="btn btn-p" href="/connect">Подключить VPN</a>
+<p class="micro">На экране подключения — кнопка «Открыть в OpenVPN Connect» и шаги под ваше устройство.</p>
+{% endif %}
 {% for url in happ_links %}
 <label>Ссылка для Happ <input type="text" readonly value="{{ url }}" onclick="this.select()"></label>
 {% endfor %}

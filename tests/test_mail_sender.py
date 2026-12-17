@@ -427,6 +427,8 @@ def test_config_letter_for_a_paid_order_says_payment_passed():
 
     sent = mail.sent_to("user@example.com")[0]
     assert "Оплата прошла" in sent["body"]
+    assert "https://utilio.cc/connect" in sent["body"]
+    assert "Открыть в OpenVPN Connect" in sent["body"]
     assert sent["attachments"]
 
 

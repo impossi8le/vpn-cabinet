@@ -122,6 +122,24 @@ def test_completed_order_says_paid() -> None:
     assert "Оплачено" in response.text
 
 
+def test_paid_screen_leads_to_the_one_tap_connect_screen() -> None:
+    """После оплаты — большая кнопка «Подключить VPN» на /connect."""
+    api, account_id, order_id = _api_with_order()
+    api.mark_order_paid(order_id)
+
+    html = _client(api, account_id).get(f"/buy/done?order_id={order_id}").text
+
+    assert 'href="/connect"' in html
+    assert "Подключить VPN" in html
+    assert "Открыть в OpenVPN Connect" in html
+
+
+def test_pending_screen_does_not_offer_the_connect_cta() -> None:
+    api, account_id, order_id = _api_with_order()
+    html = _client(api, account_id).get(f"/buy/done?order_id={order_id}").text
+    assert 'href="/connect"' not in html
+
+
 def test_cancelled_order_is_its_own_state() -> None:
     """Отменённый заказ — не «не подтверждён» и не «оплачено»: свой текст."""
     api, account_id, order_id = _api_with_order()
