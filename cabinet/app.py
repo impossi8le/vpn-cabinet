@@ -862,7 +862,10 @@ def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
     def indexnow_key() -> Response:
         # IndexNow подтверждает владение ключом, лежащим в корне сайта. Файл в
         # /static/ покрывает только URL под /static/ (так устроен keyLocation).
-        return Response(content="6bf9dd4ae0a016be174c517f9905a2b6", media_type="text/plain; charset=utf-8")
+        return Response(
+            content="6bf9dd4ae0a016be174c517f9905a2b6",
+            media_type="text/plain; charset=utf-8",
+        )
 
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap_xml() -> Response:
