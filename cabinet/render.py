@@ -1887,7 +1887,7 @@ SITE_CSS_URL = "/static/site.css"
 SITE_FAVICON_URL = "/static/favicon.svg"
 SITE_BOT_URL = "https://t.me/free1vpnbot"
 SITE_SUPPORT_URL = "https://t.me/FreeVPNHelp_bot"
-SITE_ANDROID_URL = "https://193-233-245-95.sslip.io/app"
+SITE_ANDROID_URL = "https://utilio.cc/app"
 
 SITE_PAGES: dict[str, dict[str, str]] = {
     "home": {
@@ -2231,7 +2231,7 @@ def render_connect(
         play_url="https://play.google.com/store/apps/details?id=net.openvpn.openvpn",
         openvpn_client_url="https://openvpn.net/client/",
         tunnelblick_url="https://tunnelblick.net/downloads.html",
-        windows_gif_url="https://193-233-245-95.sslip.io/media/openvpn-windows-real-steps-16x9.gif",
+        windows_gif_url="https://utilio.cc/media/openvpn-windows-real-steps-16x9.gif",
     )
 
 
