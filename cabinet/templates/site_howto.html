@@ -4,7 +4,7 @@
   <div class="site-wrap">
     <p class="eyebrow">Инструкции</p>
     <h1>Как подключить VPN</h1>
-    <p class="lead">Сначала получите конфигурацию в Telegram-боте. Затем откройте её в OpenVPN-клиенте на своём устройстве.</p>
+    <p class="lead">Сначала получите конфигурацию в Telegram-боте. Затем откройте её в OpenVPN-клиенте на своём устройстве. Самый быстрый путь — кнопка «⚡ Открыть в OpenVPN Connect» под сообщением с профилем: клиент сам скачает и импортирует его.</p>
     <ul class="device-nav" aria-label="Перейти к инструкции">
       <li><a href="#iphone">iPhone и iPad</a></li>
       <li><a href="#android">Android</a></li>
@@ -16,17 +16,17 @@
 
 <section class="section section--tight">
   <div class="site-wrap">
-    <div class="callout"><strong>Сначала — конфигурация.</strong> Откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a>, нажмите «7 дней бесплатно» и выберите сервер. Бот пришлёт файл <code>.ovpn</code> и короткую инструкцию.</div>
+    <div class="callout"><strong>Сначала — конфигурация.</strong> Откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a>, нажмите «7 дней бесплатно» и выберите сервер. Бот пришлёт файл <code>.ovpn</code>, короткую инструкцию и кнопку <strong>«⚡ Открыть в OpenVPN Connect»</strong> — она импортирует профиль в один тап. Если кнопки нет, используйте шаги ниже.</div>
 
     <article class="device" id="iphone">
       <div class="device__head"><h2>iPhone и iPad</h2><span class="device__tag">OpenVPN Connect</span></div>
       <ol>
         <li>Установите <a href="https://apps.apple.com/ru/app/openvpn-connect/id590379981" rel="noopener" target="_blank">OpenVPN Connect</a> из App Store.</li>
-        <li>Скачайте файл <code>.ovpn</code> из сообщения бота. Нажмите на файл → «Поделиться» → выберите OpenVPN.</li>
-        <li>В OpenVPN Connect нажмите «+», чтобы добавить профиль, выберите файл и нажмите «Добавить».</li>
+        <li>Нажмите <strong>«⚡ Открыть в OpenVPN Connect»</strong> под сообщением с профилем: клиент скачает файл и предложит его импортировать. Подтвердите импорт.</li>
+        <li>Если кнопки нет: откройте OpenVPN Connect → «+» → <strong>File / Файл</strong> → выберите скачанный <code>.ovpn</code> в «Файлах» → «Добавить».</li>
         <li>Включите переключатель рядом с профилем — соединение установится.</li>
       </ol>
-      <p class="note">Своего приложения для iOS пока нет. Для iPhone и iPad используется OpenVPN Connect.</p>
+      <p class="note">Своего приложения для iOS нет. Для iPhone и iPad используется OpenVPN Connect.</p>
     </article>
 
     <article class="device" id="android">
