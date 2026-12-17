@@ -1,0 +1,136 @@
+"""Публичный сайт utilio.cc: страницы, мета, JSON-LD, robots и sitemap."""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import UTC, datetime
+
+from fastapi.testclient import TestClient
+
+from cabinet.app import build_app
+from cabinet.mail_sender import MailSender
+from tests.fakes import FakeApi, FakeMailSender
+
+NOW = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+ORIGIN = "https://utilio.cc"
+
+
+def _client() -> TestClient:
+    api = FakeApi()
+    app = build_app(
+        store=api,
+        mail_sender=MailSender(sender="cabinet@example.com", transport=FakeMailSender()),
+        now=lambda: NOW,
+    )
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def _jsonld(html: str) -> dict:
+    match = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    assert match, "на странице нет JSON-LD"
+    return json.loads(match.group(1))
+
+
+def test_public_pages_return_200_and_have_basic_seo() -> None:
+    client = _client()
+    expected = {
+        "/": "VPN, который живёт",
+        "/tariffs": "Один тариф — одно устройство",
+        "/how-to": "Как подключить VPN",
+        "/faq": "Вопросы и ответы",
+        "/about": "Utilio — VPN для повседневных задач",
+    }
+    for path, heading in expected.items():
+        response = client.get(path)
+        assert response.status_code == 200, path
+        html = response.text
+        assert heading in html
+        assert '<meta name="description"' in html
+        assert f'<link rel="canonical" href="{ORIGIN}{path}">' in html
+        assert 'property="og:title"' in html
+        assert "robots" in html
+        # Сайт не должен использовать запрещённые законом формулировки.
+        low = html.lower()
+        for word in ("обход", "блокиров", "разблок", "bypass"):
+            assert word not in low, f"{word!r} на странице {path}"
+
+
+def test_home_page_has_product_and_faq_jsonld() -> None:
+    html = _client().get("/").text
+    data = _jsonld(html)
+    types = [item.get("@type") for item in data["@graph"]]
+    assert "Organization" in types
+    assert "Product" in types
+    assert "FAQPage" in types
+    product = next(item for item in data["@graph"] if item["@type"] == "Product")
+    prices = {offer["price"] for offer in product["offers"]}
+    assert prices == {"140", "400", "750", "1300"}
+
+
+def test_tariffs_page_shows_current_prices_and_bundle_discounts() -> None:
+    html = _client().get("/tariffs").text
+    for fragment in (
+        "140 ₽",
+        "400 ₽",
+        "750 ₽",
+        "1 300 ₽",
+        "3,61",
+        "252 ₽",
+        "357 ₽",
+        "−10%",
+        "−15%",
+    ):
+        assert fragment in html, fragment
+    assert "Автопродления нет" in html
+    assert "7 дней" in html
+    data = _jsonld(html)
+    types = [item.get("@type") for item in data["@graph"]]
+    assert "Product" in types
+    assert "BreadcrumbList" in types
+
+
+def test_faq_page_jsonld_contains_questions() -> None:
+    html = _client().get("/faq").text
+    data = _jsonld(html)
+    faq = next(item for item in data["@graph"] if item["@type"] == "FAQPage")
+    assert len(faq["mainEntity"]) >= 10
+    assert "<details>" in html
+    assert "@FreeVPNHelp_bot" in html
+
+
+def test_robots_and_sitemap() -> None:
+    client = _client()
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    assert "text/plain" in robots.headers["content-type"]
+    assert f"Sitemap: {ORIGIN}/sitemap.xml" in robots.text
+    assert "Disallow: /subscriptions" in robots.text
+
+    sitemap = client.get("/sitemap.xml")
+    assert sitemap.status_code == 200
+    assert "application/xml" in sitemap.headers["content-type"]
+    for path in ("/", "/tariffs", "/how-to", "/faq", "/about", "/terms", "/privacy"):
+        assert f"<loc>{ORIGIN}{path}</loc>" in sitemap.text
+
+
+def test_site_internal_links_resolve() -> None:
+    client = _client()
+    html = client.get("/").text
+    hrefs = set(re.findall(r'href="(/[^\"#?]*)"', html))
+    assert "/tariffs" in hrefs and "/how-to" in hrefs and "/faq" in hrefs
+    for href in hrefs:
+        response = client.get(href, follow_redirects=False)
+        assert response.status_code in (200, 303), (href, response.status_code)
+
+
+def test_bot_links_carry_site_utm() -> None:
+    html = _client().get("/").text
+    assert "https://t.me/free1vpnbot?start=utm_site_home" in html
+    assert "https://t.me/FreeVPNHelp_bot" in html
+
+
+def test_home_page_no_longer_redirects_to_subscriptions() -> None:
+    response = _client().get("/", follow_redirects=False)
+    assert response.status_code == 200
+    assert response.headers.get("location") is None

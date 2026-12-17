@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{% block title %}{{ title }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ description }}{% endblock %}">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Utilio">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="{{ favicon_url }}">
+<style>
+:root {
+{%- for name, value in css_vars.items() %}
+  {{ name }}: {{ value }};
+{%- endfor %}
+}
+</style>
+<link rel="stylesheet" href="{{ site_css_url }}">
+{% block head_extra %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="site-wrap site-header__inner">
+    <a class="brand" href="/" aria-label="Utilio — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 4v5c0 4.2-2.9 7.6-7 8.6-4.1-1-7-4.4-7-8.6V7l7-4z" stroke="#6FB3FF" stroke-width="1.6"/><path d="M8.8 11.9l2 2 3.9-4.2" stroke="#E8ECF2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand__name">Utilio</span>
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a href="/tariffs">Тарифы</a>
+      <a href="/how-to">Как подключить</a>
+      <a href="/faq">Вопросы</a>
+      <a href="/about">О сервисе</a>
+    </nav>
+    <div class="site-actions">
+      <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
+      <a class="btn btn-primary btn-sm" href="{{ bot_url }}" rel="noopener">Попробовать</a>
+    </div>
+    <details class="mobile-nav">
+      <summary aria-label="Открыть меню">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </summary>
+      <nav class="mobile-nav__panel" aria-label="Мобильная навигация">
+        <a href="/tariffs">Тарифы</a>
+        <a href="/how-to">Как подключить</a>
+        <a href="/faq">Вопросы</a>
+        <a href="/about">О сервисе</a>
+        <a href="/login">Войти в кабинет</a>
+        <a class="mobile-nav__cta" href="{{ bot_url }}" rel="noopener">Попробовать 7 дней</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="site-wrap">
+    <div class="site-footer__grid">
+      <div>
+        <a class="brand" href="/" aria-label="Utilio — на главную">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 4v5c0 4.2-2.9 7.6-7 8.6-4.1-1-7-4.4-7-8.6V7l7-4z" stroke="#6FB3FF" stroke-width="1.6"/><path d="M8.8 11.9l2 2 3.9-4.2" stroke="#E8ECF2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="brand__name">Utilio</span>
+        </a>
+        <p class="site-footer__note">VPN в Telegram. Первые 7 дней — бесплатно, без карты.</p>
+      </div>
+      <div>
+        <div class="site-footer__title">Сервис</div>
+        <ul>
+          <li><a href="/tariffs">Тарифы</a></li>
+          <li><a href="/how-to">Как подключить</a></li>
+          <li><a href="/faq">Вопросы и ответы</a></li>
+          <li><a href="/about">О сервисе</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="site-footer__title">Кабинет</div>
+        <ul>
+          <li><a href="/login">Войти</a></li>
+          <li><a href="/terms">Условия</a></li>
+          <li><a href="/privacy">Конфиденциальность</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="site-footer__title">Поддержка</div>
+        <ul>
+          <li><a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a></li>
+          <li><a href="{{ bot_url }}" rel="noopener" target="_blank">@free1vpnbot</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>© 2026 Utilio</span>
+      <span>Сервис виртуальной частной сети.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

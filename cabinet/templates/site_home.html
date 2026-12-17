@@ -1,0 +1,154 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="site-wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow">VPN в Telegram</p>
+      <h1>VPN, который живёт <span class="hero__accent">в Telegram</span></h1>
+      <p class="hero__lead">Получите конфигурацию в боте и подключитесь через OpenVPN. Первые 7 дней — бесплатно, карта не нужна.</p>
+      <div class="hero__cta">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Попробовать 7 дней бесплатно</a>
+        <a class="btn btn-ghost btn-lg" href="/tariffs">Посмотреть тарифы</a>
+      </div>
+      <ul class="hero__micro">
+        <li>Без карты на старте</li>
+        <li>Автопродления нет</li>
+        <li>Карта РФ и СБП</li>
+      </ul>
+    </div>
+    <aside class="route-card" aria-label="Доступные регионы и условия">
+      <div class="route-card__head">
+        <p class="route-card__title">Регионы</p>
+        <span class="route-card__count">3 на выбор</span>
+      </div>
+      <ul class="route-list">
+        <li class="route"><span class="route__flag" aria-hidden="true">🇺🇸</span><span class="route__name">США</span><span class="route__code">USA</span></li>
+        <li class="route"><span class="route__flag" aria-hidden="true">🇩🇪</span><span class="route__name">Германия</span><span class="route__code">DE</span></li>
+        <li class="route"><span class="route__flag" aria-hidden="true">🇳🇱</span><span class="route__name">Нидерланды</span><span class="route__code">NL</span></li>
+      </ul>
+      <div class="route-card__foot">
+        <div><span class="route-card__label">Протокол</span><span class="route-card__value">OpenVPN</span></div>
+        <div><span class="route-card__label">Бесплатно</span><span class="route-card__value">7 дней</span></div>
+      </div>
+      <span class="route-card__stamp">карта не нужна</span>
+    </aside>
+  </div>
+</section>
+
+<section aria-label="Коротко о сервисе">
+  <div class="site-wrap">
+    <div class="stat-strip">
+      <div class="stat"><span class="stat__value">7 дней</span><span class="stat__label">бесплатно, без карты</span></div>
+      <div class="stat"><span class="stat__value">3 региона</span><span class="stat__label">США · Германия · Нидерланды</span></div>
+      <div class="stat"><span class="stat__value">до 3 устройств</span><span class="stat__label">в одном аккаунте</span></div>
+      <div class="stat"><span class="stat__value">от 3,6 ₽</span><span class="stat__label">в день на тарифе 360 дней</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Что получаете</p>
+      <h2>Подключение без лишних движений</h2>
+      <p>Конфигурация приходит в Telegram, инструкции есть для каждого устройства, а подпиской можно управлять в кабинете.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature">
+        <p class="feature__kicker">01 / СТАРТ</p>
+        <h3>Начать можно в Telegram</h3>
+        <p>Откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a> и нажмите «7 дней бесплатно». Конфигурацию бот пришлёт прямо в чат.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">02 / РЕГИОНЫ</p>
+        <h3>Три региона на выбор</h3>
+        <p>США, Германия и Нидерланды. Сервер выбирается при покупке в боте, сменить регион можно в кабинете.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">03 / ПРОТОКОЛ</p>
+        <h3>OpenVPN</h3>
+        <p>Работает в OpenVPN Connect на iPhone, Windows и macOS. На Android — наше приложение или любой OpenVPN-клиент.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">04 / УСТРОЙСТВА</p>
+        <h3>До трёх устройств</h3>
+        <p>Один аккаунт — до трёх устройств. Комплект из двух — −10%, из трёх — −15%.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">05 / ОПЛАТА</p>
+        <h3>Без сюрпризов</h3>
+        <p>Карта РФ или СБП через ЮKassa. Автопродления нет: следующий период вы продлеваете сами.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">06 / ПОДДЕРЖКА</p>
+        <h3>Поможем подключиться</h3>
+        <p>Напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>. Если сервис не работает по нашей вине — вернём деньги за неиспользованный период.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Как подключиться</p>
+      <h2>Четыре шага</h2>
+    </div>
+    <ol class="steps">
+      <li class="steps__item"><span class="steps__num">01</span><h3 class="steps__title">Откройте бота</h3><p class="steps__text">Найдите @free1vpnbot в Telegram и выберите «7 дней бесплатно».</p></li>
+      <li class="steps__item"><span class="steps__num">02</span><h3 class="steps__title">Выберите сервер</h3><p class="steps__text">США, Германия или Нидерланды — решайте, какой вам ближе.</p></li>
+      <li class="steps__item"><span class="steps__num">03</span><h3 class="steps__title">Получите конфигурацию</h3><p class="steps__text">Бот пришлёт файл .ovpn и короткую инструкцию для вашего устройства.</p></li>
+      <li class="steps__item"><span class="steps__num">04</span><h3 class="steps__title">Подключитесь</h3><p class="steps__text">Откройте файл в OpenVPN Connect и включите соединение.</p></li>
+    </ol>
+    <p class="section-tail"><a href="/how-to">Подробные инструкции для iPhone, Android, Windows и macOS →</a></p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="section-head section-head--row">
+      <div>
+        <p class="eyebrow">Тарифы</p>
+        <h2>От 3,6 ₽ в день</h2>
+        <p>Цена указана за одно устройство. Первые 7 дней — бесплатно.</p>
+      </div>
+      <a class="btn btn-ghost btn-md" href="/tariffs">Все тарифы</a>
+    </div>
+    {% include "_site_prices.html" %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>Коротко о главном</h2>
+    </div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+    <p class="section-tail"><a href="/faq">Все вопросы и ответы →</a></p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Начните с бесплатной недели</h2>
+        <p class="cta-band__text">7 дней, одно устройство, без карты. Если не подойдёт — просто не продлевайте.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Попробовать бесплатно</a>
+        <a class="btn btn-ghost btn-lg" href="/tariffs">Тарифы</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block head_extra %}
+<script type="application/ld+json">{{ jsonld_home | safe }}</script>
+{% endblock %}

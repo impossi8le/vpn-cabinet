@@ -74,14 +74,14 @@ PARITY_CASES = [
         {"days": 360, "devices": 3},
         (1300, 3900, 0, 585, 0, 3315, ("Комплект 3 устройства: -15%",)),
     ),
-    # --- реферальный код −5% ----------------------------------------------
+    # --- реферальный код −10% (как в боте) --------------------------------
     (
         {"days": 30, "referral_code": "ABC"},
-        (140, 140, 7, 0, 0, 133, ("Реферальный код: -5%",)),
+        (140, 140, 14, 0, 0, 126, ("Реферальный код: -10%",)),
     ),
     (
         {"days": 360, "devices": 3, "referral_code": "ABC"},
-        (1300, 3900, 165, 585, 0, 3150, ("Комплект 3 устройства: -15%", "Реферальный код: -5%")),
+        (1300, 3900, 331, 585, 0, 2984, ("Комплект 3 устройства: -15%", "Реферальный код: -10%")),
     ),
     # --- промокод ---------------------------------------------------------
     (
@@ -103,18 +103,18 @@ PARITY_CASES = [
     # должен владелец, а не эта копия. Разойтись с ботом канал не имеет права.
     (
         {"days": 30, "referral_code": "ABC", "promo_percent": 10},
-        (140, 140, 7, 0, 14, 119, ("Промокод: -10%", "Реферальный код: -5%")),
+        (140, 140, 14, 0, 14, 112, ("Промокод: -10%", "Реферальный код: -10%")),
     ),
     (
         {"days": 180, "devices": 3, "referral_code": "ABC", "promo_percent": 10},
         (
             750,
             2250,
-            95,
+            191,
             337,
             191,
-            1627,
-            ("Комплект 3 устройства: -15%", "Промокод: -10%", "Реферальный код: -5%"),
+            1531,
+            ("Комплект 3 устройства: -15%", "Промокод: -10%", "Реферальный код: -10%"),
         ),
     ),
     # --- устройства вне 1/2/3: скидки за комплект нет, но и отказа нет -----
@@ -170,10 +170,10 @@ def test_every_supported_period_is_listed():
 
 
 def test_discount_percentages_match_the_bot():
-    """Проценты скидок — те же, что у бота: комплект 10/15, реферал 5."""
+    """Проценты скидок — те же, что у бота: комплект 10/15, реферал 10."""
     assert BUNDLE_2_DEVICES_DISCOUNT_PERCENT == 10
     assert BUNDLE_3_DEVICES_DISCOUNT_PERCENT == 15
-    assert REFERRAL_DISCOUNT_PERCENT == 5
+    assert REFERRAL_DISCOUNT_PERCENT == 10
 
 
 @pytest.mark.parametrize("referral_code", [None, ""])
@@ -182,7 +182,7 @@ def test_no_referral_code_means_no_referral_discount(referral_code):
     где скидка включается только правдивым значением кода."""
     quote = calculate_price(days=30, referral_code=referral_code)
     assert quote.referral_discount == 0
-    assert "Реферальный код: -5%" not in quote.discounts_applied
+    assert "Реферальный код: -10%" not in quote.discounts_applied
 
 
 def test_discounts_floor_and_total_ceils():
@@ -201,24 +201,24 @@ def test_promo_and_referral_are_summed_not_replaced():
 
     Спека кабинета требует максимум из двух; бот суммирует и помечает это
     в коде как намеренное. Каналы не должны называть разные суммы, поэтому
-    здесь поведение бота: 140 − 14 − 7 = 119, а не 140 − 14 = 126.
+    здесь поведение бота: 140 − 14 − 14 = 112, а не 140 − 14 = 126.
     """
     quote = calculate_price(days=30, referral_code="ABC", promo_percent=10)
     assert quote.promo_discount == 14
-    assert quote.referral_discount == 7
-    assert quote.final_price == 119
+    assert quote.referral_discount == 14
+    assert quote.final_price == 112
 
 
 def test_discounts_are_computed_from_price_after_bundle():
     """Промокод и реферал считаются от цены ПОСЛЕ комплекта, не от полной.
 
-    2250 после 15% → 1912.5; промокод 10% = 191.25 → 191, реферал 5% =
-    95.625 → 95. Считай их от 2250 — вышло бы 225 и 112, и цена разошлась бы
+    2250 после 15% → 1913; промокод 10% = 191.3 → 191, реферал 10% =
+    191.3 → 191. Считай их от 2250 — вышло бы 225 и 225, и цена разошлась бы
     с ботом.
     """
     quote = calculate_price(days=180, devices=3, referral_code="ABC", promo_percent=10)
     assert quote.promo_discount == 191
-    assert quote.referral_discount == 95
+    assert quote.referral_discount == 191
 
 
 def test_reason_lines_are_in_the_bot_order():
@@ -228,5 +228,5 @@ def test_reason_lines_are_in_the_bot_order():
     assert quote.discounts_applied == (
         "Комплект 3 устройства: -15%",
         "Промокод: -10%",
-        "Реферальный код: -5%",
+        "Реферальный код: -10%",
     )

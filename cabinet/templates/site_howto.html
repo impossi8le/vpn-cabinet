@@ -1,0 +1,94 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">Инструкции</p>
+    <h1>Как подключить VPN</h1>
+    <p class="lead">Сначала получите конфигурацию в Telegram-боте. Затем откройте её в OpenVPN-клиенте на своём устройстве.</p>
+    <ul class="device-nav" aria-label="Перейти к инструкции">
+      <li><a href="#iphone">iPhone и iPad</a></li>
+      <li><a href="#android">Android</a></li>
+      <li><a href="#windows">Windows</a></li>
+      <li><a href="#macos">macOS</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="callout"><strong>Сначала — конфигурация.</strong> Откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a>, нажмите «7 дней бесплатно» и выберите сервер. Бот пришлёт файл <code>.ovpn</code> и короткую инструкцию.</div>
+
+    <article class="device" id="iphone">
+      <div class="device__head"><h2>iPhone и iPad</h2><span class="device__tag">OpenVPN Connect</span></div>
+      <ol>
+        <li>Установите <a href="https://apps.apple.com/ru/app/openvpn-connect/id590379981" rel="noopener" target="_blank">OpenVPN Connect</a> из App Store.</li>
+        <li>Скачайте файл <code>.ovpn</code> из сообщения бота. Нажмите на файл → «Поделиться» → выберите OpenVPN.</li>
+        <li>В OpenVPN Connect нажмите «+», чтобы добавить профиль, выберите файл и нажмите «Добавить».</li>
+        <li>Включите переключатель рядом с профилем — соединение установится.</li>
+      </ol>
+      <p class="note">Своего приложения для iOS пока нет. Для iPhone и iPad используется OpenVPN Connect.</p>
+    </article>
+
+    <article class="device" id="android">
+      <div class="device__head"><h2>Android</h2><span class="device__tag">приложение Free VPN или OpenVPN Connect</span></div>
+      <ol>
+        <li><strong>Наше приложение.</strong> Откройте <a href="{{ android_url }}" rel="noopener" target="_blank">страницу приложения</a>, скачайте APK и разрешите установку из этого источника.</li>
+        <li>Откройте приложение и войдите тем же Telegram-аккаунтом, что и подписка. Если приложение покажет код — введите его в чате с ботом.</li>
+        <li>Нажмите «Подключить». Приложение работает на Android 8.0 и новее.</li>
+      </ol>
+      <p class="note">Можно и без нашего приложения: установите <a href="https://play.google.com/store/apps/details?id=net.openvpn.openvpn" rel="noopener" target="_blank">OpenVPN Connect</a>, импортируйте файл <code>.ovpn</code> и подключитесь.</p>
+    </article>
+
+    <article class="device" id="windows">
+      <div class="device__head"><h2>Windows</h2><span class="device__tag">OpenVPN Connect</span></div>
+      <ol>
+        <li>Установите <a href="https://openvpn.net/client/" rel="noopener" target="_blank">OpenVPN Connect для Windows</a> с официального сайта.</li>
+        <li>Скачайте файл <code>.ovpn</code> из Telegram-бота на компьютер.</li>
+        <li>В OpenVPN Connect выберите <strong>Import Profile / File</strong>, укажите файл и нажмите <strong>Add</strong>.</li>
+        <li>Нажмите <strong>Connect</strong>.</li>
+      </ol>
+      <p class="note"><a href="https://193-233-245-95.sslip.io/media/openvpn-windows-real-steps-16x9.gif" rel="noopener" target="_blank">Короткая GIF-инструкция для Windows</a>.</p>
+    </article>
+
+    <article class="device" id="macos">
+      <div class="device__head"><h2>macOS</h2><span class="device__tag">Tunnelblick или OpenVPN Connect</span></div>
+      <ol>
+        <li>Установите <a href="https://tunnelblick.net/downloads.html" rel="noopener" target="_blank">Tunnelblick</a> (рекомендуется) или <a href="https://openvpn.net/client/" rel="noopener" target="_blank">OpenVPN Connect</a>.</li>
+        <li>Скачайте файл <code>.ovpn</code> из сообщения бота.</li>
+        <li>Дважды кликните по файлу — Tunnelblick импортирует конфигурацию. При запросе введите пароль администратора.</li>
+        <li>Нажмите на значок Tunnelblick в строке меню, выберите сервер и нажмите «Подключить».</li>
+      </ol>
+    </article>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Если не подключается</h2>
+      <ul>
+        <li>Проверьте, что файл <code>.ovpn</code> открыт именно в OpenVPN-клиенте, а не просто сохранён в файлах.</li>
+        <li>Убедитесь, что срок подписки ещё действует — его видно в кабинете <a href="/login">utilio.cc</a>.</li>
+        <li>Попробуйте другой регион в боте или в кабинете.</li>
+        <li>Если не помогло — напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a> и приложите скриншот ошибки.</li>
+      </ul>
+      <div class="callout"><strong>Что-то не получается?</strong> Опишите, на каком устройстве подключаетесь, и приложите скриншот ошибки из OpenVPN Connect — так мы быстрее поможем.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Ещё не пробовали?</h2>
+        <p class="cta-band__text">Первые 7 дней — бесплатно. Одно устройство, карта не нужна.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Попробовать бесплатно</a>
+        <a class="btn btn-ghost btn-lg" href="/faq">Частые вопросы</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

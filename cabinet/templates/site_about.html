@@ -1,0 +1,47 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">О сервисе</p>
+    <h1>Utilio — VPN для повседневных задач</h1>
+    <p class="lead">Независимый сервис виртуальной частной сети. Подключение — через Telegram-бота, управление подпиской — в личном кабинете.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <p>Utilio помогает получить рабочую конфигурацию VPN без сложной настройки: откройте бота, выберите сервер и следуйте короткой инструкции. Для iPhone, Windows и macOS нужен OpenVPN Connect, для Android есть наше приложение.</p>
+      <p>Мы не обещаем «самый быстрый интернет» и не прячем условия за мелким шрифтом. В тарифах указана цена за одно устройство, есть бесплатный период на 7 дней и возврат за неиспользованный период, если проблема на нашей стороне.</p>
+      <h2>Что важно знать</h2>
+      <ul class="checklist">
+        <li><strong>Бесплатный период:</strong> 7 дней, одно устройство, без карты.</li>
+        <li><strong>Регионы:</strong> США, Германия, Нидерланды.</li>
+        <li><strong>Протокол:</strong> OpenVPN.</li>
+        <li><strong>Оплата:</strong> карта РФ или СБП через ЮKassa; автопродления нет.</li>
+        <li><strong>Устройства:</strong> iPhone и iPad, Android, Windows, macOS.</li>
+        <li><strong>Поддержка:</strong> <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a> в Telegram.</li>
+      </ul>
+      <h2>Как всё устроено</h2>
+      <p>Основная точка входа — Telegram-бот <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a>. Он выдаёт конфигурацию и помогает выбрать тариф. Кабинет на utilio.cc — второй способ: там можно войти по почте или через Telegram, посмотреть подписки, сменить регион и скачать конфигурацию.</p>
+      <h2>Документы</h2>
+      <p>Условия оказания услуг и политика конфиденциальности открыты на сайте: <a href="/terms">условия</a> и <a href="/privacy">политика конфиденциальности</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Попробовать просто</h2>
+        <p class="cta-band__text">Откройте бота и получите бесплатный доступ на 7 дней.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Открыть @free1vpnbot</a>
+        <a class="btn btn-ghost btn-lg" href="/tariffs">Тарифы</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

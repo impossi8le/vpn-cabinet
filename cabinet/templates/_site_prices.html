@@ -1,0 +1,13 @@
+<div class="price-grid">
+{% for t in tariffs %}
+  <a class="price-card{% if t.featured %} price-card--featured{% endif %}" href="{{ bot_url }}" rel="noopener" aria-label="{{ t.days }} дней — {{ t.price }} рублей, оформить в Telegram">
+    <span class="price-card__top">
+      <span class="price-card__days">{{ t.days }} дней</span>
+      {% if t.badge %}<span class="price-card__badge">{{ t.badge }}</span>{% endif %}
+    </span>
+    <span class="price-card__amount">{{ t.price }} ₽</span>
+    <span class="price-card__per">{{ t.per_day }} ₽ в день</span>
+    {% if t.save %}<span class="price-card__save">Выгода {{ t.save }} ₽</span>{% else %}<span class="price-card__save price-card__save--none">Цена за месяц</span>{% endif %}
+  </a>
+{% endfor %}
+</div>

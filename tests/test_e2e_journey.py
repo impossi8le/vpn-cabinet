@@ -140,8 +140,10 @@ def test_journey_reaches_the_account_screen_and_the_payment_step() -> None:
     api.add_server(code="lv-1", name="Латвия · Рига")
     client, sender, payments = _client(api)
 
-    # 1. Корень ведёт на подписки, а те — на вход: это первый заход, не сбой.
-    assert client.get("/", follow_redirects=False).headers["location"] == "/subscriptions"
+    # 1. Корень — публичная главная сайта; подписки без входа ведут на /login.
+    landing = client.get("/", follow_redirects=False)
+    assert landing.status_code == 200
+    assert "VPN, который живёт" in landing.text
     assert client.get("/subscriptions", follow_redirects=False).headers["location"] == "/login"
 
     # 2. Вход по почте настоящими формами.

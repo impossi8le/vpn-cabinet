@@ -1,0 +1,37 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">Помощь</p>
+    <h1>Вопросы и ответы</h1>
+    <p class="lead">Коротко о бесплатном периоде, тарифах, оплате, устройствах и подключении.</p>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+    <div class="callout"><strong>Не нашли ответ?</strong> Напишите в поддержку <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a> — постараемся помочь.</div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Попробуйте сами</h2>
+        <p class="cta-band__text">7 дней бесплатно, одно устройство, без карты.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Попробовать бесплатно</a>
+        <a class="btn btn-ghost btn-lg" href="/how-to">Как подключить</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block head_extra %}
+<script type="application/ld+json">{{ jsonld_faq | safe }}</script>
+{% endblock %}

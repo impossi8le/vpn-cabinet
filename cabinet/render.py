@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -1796,4 +1797,299 @@ def render_region(
         pending_text=REGION_PENDING,
         done_text=REGION_DONE,
         failed_text=REGION_FAILED,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Публичный сайт utilio.cc: главная, тарифы, инструкции, вопросы, о сервисе.
+#
+# До 17.12.2026 корень `/` вёл на /subscriptions (и дальше на /login), то есть
+# у сервиса не было публичной точки входа. Эти функции и шаблоны `site_*.html`
+# дают сайту витрину; они не касаются данных аккаунта и не требуют сессии.
+# ---------------------------------------------------------------------------
+
+SITE_ORIGIN = "https://utilio.cc"
+SITE_CSS_URL = "/static/site.css"
+SITE_FAVICON_URL = "/static/favicon.svg"
+SITE_BOT_URL = "https://t.me/free1vpnbot"
+SITE_SUPPORT_URL = "https://t.me/FreeVPNHelp_bot"
+SITE_ANDROID_URL = "https://193-233-245-95.sslip.io/app"
+
+SITE_PAGES: dict[str, dict[str, str]] = {
+    "home": {
+        "path": "/",
+        "title": "Utilio — VPN на 7 дней бесплатно, без карты",
+        "description": "VPN в Telegram: 7 дней бесплатно, без карты. Серверы в США, Германии и Нидерландах. Оплата картой РФ или СБП, до трёх устройств, OpenVPN.",  # noqa: E501
+    },
+    "tariffs": {
+        "path": "/tariffs",
+        "title": "Тарифы VPN — от 3,6 ₽ в день | Utilio",
+        "description": "Тарифы Utilio VPN: 30 дней — 140 ₽, 90 — 400 ₽, 180 — 750 ₽, 360 — 1 300 ₽. Скидки за комплект устройств до 15%, оплата картой или СБП.",  # noqa: E501
+    },
+    "howto": {
+        "path": "/how-to",
+        "title": "Как подключить VPN на iPhone, Android, Windows и macOS | Utilio",
+        "description": "Пошаговая инструкция: как получить конфигурацию в Telegram и подключить VPN через OpenVPN Connect на iPhone, Android, Windows или macOS.",  # noqa: E501
+    },
+    "faq": {
+        "path": "/faq",
+        "title": "Вопросы и ответы о VPN Utilio",
+        "description": "Ответы на вопросы о тарифах, бесплатном периоде, оплате, устройствах и подключении VPN Utilio.",  # noqa: E501
+    },
+    "about": {
+        "path": "/about",
+        "title": "О сервисе Utilio — VPN в Telegram",
+        "description": "Utilio — независимый VPN-сервис: подключение через Telegram-бота и кабинет utilio.cc, три региона, OpenVPN, поддержка.",  # noqa: E501
+    },
+}
+
+# Ответы — только проверяемые факты из продукта и условий. Никаких обещаний
+# скорости, «тысяч пользователей» и формулировок про обход блокировок.
+SITE_FAQ: list[dict[str, str]] = [
+    {
+        "q": "Что входит в бесплатный период?",
+        "a": "7 дней и одно устройство. Банковская карта не нужна. Когда период закончится, доступ просто остановится — автоматических списаний нет.",  # noqa: E501
+    },
+    {
+        "q": "Нужна ли карта, чтобы начать?",
+        "a": "Нет. Карта понадобится только для покупки платного тарифа.",
+    },
+    {
+        "q": "Как оплатить подписку?",
+        "a": "Банковской картой РФ или через СБП на странице ЮKassa. Автопродления нет: каждый следующий период вы продлеваете сами.",  # noqa: E501
+    },
+    {
+        "q": "Сколько стоит?",
+        "a": "30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽ за одно устройство. На 360 дней это 3,61 ₽ в день.",  # noqa: E501
+    },
+    {
+        "q": "Сколько устройств можно подключить?",
+        "a": "Один тариф — на одно устройство; в одном аккаунте можно взять до трёх. Комплект из двух устройств — скидка 10%, из трёх — 15%.",  # noqa: E501
+    },
+    {
+        "q": "Какие устройства поддерживаются?",
+        "a": "iPhone и iPad, Android, Windows, macOS. На Android есть наше приложение; на остальных устройствах — OpenVPN Connect (на macOS также Tunnelblick).",  # noqa: E501
+    },
+    {
+        "q": "Какие регионы доступны?",
+        "a": "Сейчас — США, Германия и Нидерланды. Сервер выбирается при покупке в боте; сменить регион можно в кабинете.",  # noqa: E501
+    },
+    {
+        "q": "Что делать, если не подключается?",
+        "a": "Посмотрите инструкцию на странице «Как подключить». Если не помогло — напишите в @FreeVPNHelp_bot и приложите скриншот ошибки: поможем разобраться.",  # noqa: E501
+    },
+    {
+        "q": "Можно ли вернуть деньги?",
+        "a": "Если сервис не работает по нашей вине и мы не смогли решить проблему, напишите в поддержку — вернём деньги за неиспользованный период. Условия — на странице «Условия».",  # noqa: E501
+    },
+    {
+        "q": "Нужно ли регистрироваться на сайте?",
+        "a": "Начать можно прямо в Telegram-боте @free1vpnbot. Кабинет на utilio.cc — необязательный второй вход: туда можно войти по почте или через Telegram.",  # noqa: E501
+    },
+    {"q": "Есть ли автопродление?", "a": "Нет. Вы сами решаете, когда продлить подписку."},
+    {
+        "q": "Как работает реферальная программа?",
+        "a": "Пригласите друга по своей ссылке из бота: он получит −10% на первый платёж, вы — 100 ₽ на бонусный счёт после его оплаты. Бонусами можно оплачивать подписку; вывести их деньгами нельзя.",  # noqa: E501
+    },
+    {
+        "q": "Можно ли пользоваться VPN без Telegram?",
+        "a": "Да. Войти в кабинет utilio.cc и управлять подпиской можно по почте или через Telegram. Начать удобнее в боте @free1vpnbot.",  # noqa: E501
+    },
+    {
+        "q": "Где посмотреть мои подписки и конфигурации?",
+        "a": "В кабинете utilio.cc: /subscriptions. Вход — по почте или через Telegram.",
+    },
+    {
+        "q": "Откуда взять конфигурацию?",
+        "a": "После выбора сервера бот присылает файл .ovpn и короткую инструкцию. В кабинете конфигурацию можно скачать повторно.",  # noqa: E501
+    },
+]
+
+# На главной — шесть самых частых вопросов; на тарифах — про оплату и цену.
+SITE_HOME_FAQ = [SITE_FAQ[i] for i in (0, 1, 3, 5, 8, 10)]
+SITE_TARIFF_FAQ = [SITE_FAQ[i] for i in (0, 2, 3, 4, 8, 10)]
+
+
+def _site_tariffs() -> list[dict[str, object]]:
+    """Карточки тарифов из единственного источника цен (`pricing.PRICES`)."""
+    month_price = pricing.PRICES[30]
+    rows: list[dict[str, object]] = []
+    for days in sorted(pricing.PRICES):
+        price = pricing.PRICES[days]
+        save = month_price * (days // 30) - price if days > 30 else 0
+        rows.append(
+            {
+                "days": days,
+                "price": price,
+                "per_day": f"{price / days:.2f}".replace(".", ","),
+                "save": save,
+                "badge": "Выгоднее всего" if days == 360 else "",
+                "featured": days == 360,
+            }
+        )
+    return rows
+
+
+def _site_bundles() -> list[dict[str, object]]:
+    """Пример на тарифе 30 дней: 1/2/3 устройства и скидка за комплект."""
+    rows: list[dict[str, object]] = []
+    for devices in (1, 2, 3):
+        quote = pricing.calculate_price(30, devices)
+        discount = 0
+        if devices == 2:
+            discount = pricing.BUNDLE_2_DEVICES_DISCOUNT_PERCENT
+        elif devices == 3:
+            discount = pricing.BUNDLE_3_DEVICES_DISCOUNT_PERCENT
+        rows.append(
+            {
+                "devices": devices,
+                "discount": discount,
+                "price": quote.final_price,
+                "per_device": f"{quote.final_price / devices:.0f}",
+            }
+        )
+    return rows
+
+
+def _site_jsonld(
+    page: str, origin: str, tariffs: list[dict[str, object]], faq: list[dict[str, str]]
+) -> str:
+    """JSON-LD: организация, продукт с офферами, FAQ и хлебные крошки."""
+    org_id = f"{origin}/#organization"
+    org = {
+        "@type": "Organization",
+        "@id": org_id,
+        "name": "Utilio",
+        "url": f"{origin}/",
+        "logo": f"{origin}{SITE_FAVICON_URL}",
+        "sameAs": [SITE_BOT_URL],
+    }
+    graph: list[dict[str, object]] = [org]
+    if page == "home":
+        graph.append(
+            {
+                "@type": "WebSite",
+                "@id": f"{origin}/#website",
+                "url": f"{origin}/",
+                "name": "Utilio",
+                "inLanguage": "ru-RU",
+                "publisher": {"@id": org_id},
+            }
+        )
+    if page in ("home", "tariffs"):
+        graph.append(
+            {
+                "@type": "Product",
+                "name": "Utilio VPN",
+                "description": "VPN-сервис: 7 дней бесплатно, серверы в США, Германии и Нидерландах, OpenVPN, оплата картой РФ или СБП.",  # noqa: E501
+                "brand": {"@type": "Brand", "name": "Utilio"},
+                "offers": [
+                    {
+                        "@type": "Offer",
+                        "name": f"{t['days']} дней",
+                        "price": str(t["price"]),
+                        "priceCurrency": "RUB",
+                        "url": f"{origin}/tariffs",
+                        "availability": "https://schema.org/InStock",
+                    }
+                    for t in tariffs
+                ],
+            }
+        )
+    if page in ("home", "faq"):
+        graph.append(
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": item["q"],
+                        "acceptedAnswer": {"@type": "Answer", "text": item["a"]},
+                    }
+                    for item in faq
+                ],
+            }
+        )
+    if page == "howto":
+        graph.append(
+            {
+                "@type": "HowTo",
+                "name": "Как подключить VPN Utilio",
+                "step": [
+                    {
+                        "@type": "HowToStep",
+                        "name": "Откройте бота",
+                        "text": "Найдите @free1vpnbot в Telegram и выберите «7 дней бесплатно».",
+                    },
+                    {
+                        "@type": "HowToStep",
+                        "name": "Выберите сервер",
+                        "text": "США, Германия или Нидерланды.",
+                    },
+                    {
+                        "@type": "HowToStep",
+                        "name": "Получите конфигурацию",
+                        "text": "Бот пришлёт файл .ovpn и инструкцию.",
+                    },
+                    {
+                        "@type": "HowToStep",
+                        "name": "Подключитесь",
+                        "text": "Откройте файл в OpenVPN Connect и включите соединение.",
+                    },
+                ],
+            }
+        )
+    if page != "home":
+        meta = SITE_PAGES[page]
+        graph.append(
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Главная", "item": f"{origin}/"},
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": meta["title"].split(" — ")[0],
+                        "item": f"{origin}{meta['path']}",
+                    },
+                ],
+            }
+        )
+    data = {"@context": "https://schema.org", "@graph": graph}
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def render_site(page: str, public_base: str = "") -> str:
+    """Отрендерить публичную страницу сайта (без сессии и данных аккаунта)."""
+    if page not in SITE_PAGES:
+        raise KeyError(page)
+    meta = SITE_PAGES[page]
+    origin = (public_base or SITE_ORIGIN).rstrip("/")
+    tariffs = _site_tariffs()
+    if page == "home":
+        faq = SITE_HOME_FAQ
+    elif page == "tariffs":
+        faq = SITE_TARIFF_FAQ
+    elif page == "faq":
+        faq = SITE_FAQ
+    else:
+        faq = []
+    template = _ENV.get_template(f"site_{page}.html")
+    return template.render(
+        **_base_context(),
+        page=page,
+        title=meta["title"],
+        description=meta["description"],
+        canonical=origin + meta["path"],
+        site_css_url=SITE_CSS_URL,
+        favicon_url=SITE_FAVICON_URL,
+        bot_url=f"{SITE_BOT_URL}?start=utm_site_{page}",
+        support_url=SITE_SUPPORT_URL,
+        android_url=SITE_ANDROID_URL,
+        tariffs=tariffs,
+        bundles=_site_bundles(),
+        faq_items=faq,
+        jsonld_home=_site_jsonld("home", origin, tariffs, SITE_HOME_FAQ),
+        jsonld_tariffs=_site_jsonld("tariffs", origin, tariffs, SITE_TARIFF_FAQ),
+        jsonld_faq=_site_jsonld("faq", origin, tariffs, SITE_FAQ),
     )

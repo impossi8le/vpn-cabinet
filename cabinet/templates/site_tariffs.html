@@ -1,0 +1,97 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">Тарифы</p>
+    <h1>Один тариф — одно устройство</h1>
+    <p class="lead">Чем дольше период, тем ниже цена дня. Первые 7 дней — бесплатно, без карты.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    {% include "_site_prices.html" %}
+    <p class="section-tail">Цены указаны за одно устройство. Нажмите на тариф, чтобы оформить его в Telegram-боте.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Комплекты</p>
+      <h2>До трёх устройств со скидкой</h2>
+      <p>Один аккаунт — до трёх устройств. Скидка считается от суммы тарифа.</p>
+    </div>
+    <div class="bundle-grid">
+      {% for b in bundles %}
+      <div class="bundle">
+        <div class="bundle__n">{{ b.devices }} устройств{% if b.discount %} · −{{ b.discount }}%{% endif %}</div>
+        <div class="bundle__title">{{ b.price }} ₽</div>
+        <p class="bundle__note">на 30 дней · {{ b.per_device }} ₽ за устройство</p>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="section-tail">Пример для тарифа на 30 дней. Для других сроков действует та же скидка за комплект.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Что входит</p>
+      <h2>В каждый тариф уже включено</h2>
+    </div>
+    <div class="feature-grid">
+      <article class="feature"><p class="feature__kicker">СТАРТ</p><h3>7 дней бесплатно</h3><p>Первый период — на одно устройство. Банковская карта для него не нужна.</p></article>
+      <article class="feature"><p class="feature__kicker">РЕГИОНЫ</p><h3>США, Германия, Нидерланды</h3><p>Три региона на выбор. Сервер выбирается при покупке в боте; сменить регион можно в кабинете.</p></article>
+      <article class="feature"><p class="feature__kicker">ПРОТОКОЛ</p><h3>OpenVPN</h3><p>Конфигурация .ovpn работает с OpenVPN Connect на iPhone, Windows и macOS. На Android есть наше приложение.</p></article>
+      <article class="feature"><p class="feature__kicker">УСТРОЙСТВА</p><h3>До трёх устройств</h3><p>Два устройства — скидка 10%, три — 15%. Один аккаунт для всех подключений.</p></article>
+      <article class="feature"><p class="feature__kicker">ОПЛАТА</p><h3>Карта РФ или СБП</h3><p>Оплата через ЮKassa. Автопродления нет — каждый следующий период вы продлеваете сами.</p></article>
+      <article class="feature"><p class="feature__kicker">ПОДДЕРЖКА</p><h3>Помощь в Telegram</h3><p>Если не получилось подключиться, напишите <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Оплата, продление и возврат</h2>
+      <p>Оплата проходит на странице ЮKassa: банковская карта РФ или СБП. После успешной оплаты бот выдаёт конфигурацию и инструкцию.</p>
+      <p>Автопродления нет. Когда срок тарифа заканчивается, доступ останавливается. Продлить можно вручную в боте или в кабинете на utilio.cc.</p>
+      <p>Если сервис не работает по нашей вине и мы не смогли решить проблему, напишите в поддержку — вернём деньги за неиспользованный период. Подробности — в <a href="/terms">условиях</a>.</p>
+      <h2>Пригласите друга</h2>
+      <p>В боте есть реферальная программа: друг получает −10% на первый платёж, а вы — 100 ₽ на бонусный счёт после его оплаты. Бонусы тратятся только на подписку; вывести их деньгами нельзя.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="section-head"><p class="eyebrow">Вопросы</p><h2>Коротко о тарифах</h2></div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Начните с 7 дней бесплатно</h2>
+        <p class="cta-band__text">Одно устройство, без карты. Тарифы — от 140 ₽ за 30 дней.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Попробовать бесплатно</a>
+        <a class="btn btn-ghost btn-lg" href="/login">Войти в кабинет</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block head_extra %}
+<script type="application/ld+json">{{ jsonld_tariffs | safe }}</script>
+{% endblock %}

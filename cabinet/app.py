@@ -97,6 +97,7 @@ from cabinet.render import (
     PURCHASE_DEVICES,
     RATE_LIMIT_ERROR,
     REGION_UNREACHABLE,
+    SITE_ORIGIN,
     STATIC_DIR,
     TELEGRAM_CHECK_LABEL,
     TRIAL_DAYS,
@@ -113,6 +114,7 @@ from cabinet.render import (
     render_login_telegram,
     render_login_waiting,
     render_region,
+    render_site,
     render_subscriptions,
     render_telegram_return,
     trial_refusal_note,
@@ -773,6 +775,7 @@ def build_app(
             )
         return response
 
+    _add_site_routes(app, public_base=public_base)
     _add_login_routes(
         app,
         signin=signin,
@@ -808,6 +811,76 @@ def build_app(
     return app
 
 
+def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
+    """Публичные страницы utilio.cc: витрина, инструкции, robots и sitemap.
+
+    Они не читают аккаунт и не требуют сессии. Корень `/` до 17.12.2026
+    редиректил на /subscriptions и /login; теперь это главная сайта.
+    """
+    origin = (public_base or SITE_ORIGIN).rstrip("/")
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def site_home() -> Response:
+        return HTMLResponse(render_site("home", origin))
+
+    @app.get("/tariffs", response_class=HTMLResponse, include_in_schema=False)
+    def site_tariffs() -> Response:
+        return HTMLResponse(render_site("tariffs", origin))
+
+    @app.get("/how-to", response_class=HTMLResponse, include_in_schema=False)
+    def site_howto() -> Response:
+        return HTMLResponse(render_site("howto", origin))
+
+    @app.get("/faq", response_class=HTMLResponse, include_in_schema=False)
+    def site_faq() -> Response:
+        return HTMLResponse(render_site("faq", origin))
+
+    @app.get("/about", response_class=HTMLResponse, include_in_schema=False)
+    def site_about() -> Response:
+        return HTMLResponse(render_site("about", origin))
+
+    @app.get("/robots.txt", include_in_schema=False)
+    def robots_txt() -> Response:
+        body = "\n".join(
+            [
+                "User-agent: *",
+                "Allow: /",
+                "Disallow: /login",
+                "Disallow: /buy",
+                "Disallow: /subscriptions",
+                "Disallow: /account",
+                "Disallow: /region",
+                "Disallow: /payments",
+                "",
+                f"Sitemap: {origin}/sitemap.xml",
+                "",
+            ]
+        )
+        return Response(content=body, media_type="text/plain; charset=utf-8")
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    def sitemap_xml() -> Response:
+        pages = [
+            ("/", "1.0"),
+            ("/tariffs", "0.9"),
+            ("/how-to", "0.8"),
+            ("/faq", "0.7"),
+            ("/about", "0.6"),
+            ("/terms", "0.3"),
+            ("/privacy", "0.3"),
+        ]
+        rows = "".join(
+            f"<url><loc>{origin}{path}</loc><lastmod>2026-12-17</lastmod><priority>{priority}</priority></url>"
+            for path, priority in pages
+        )
+        body = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            f"{rows}</urlset>"
+        )
+        return Response(content=body, media_type="application/xml; charset=utf-8")
+
+
 def _add_login_routes(
     app: FastAPI,
     *,
@@ -827,14 +900,8 @@ def _add_login_routes(
     дверь.
     """
 
-    @app.get("/", include_in_schema=False)
-    def index(request: Request) -> RedirectResponse:
-        """Корень ведёт к подпискам — на них сессия проверяется сама.
-
-        Отдельного «дома» нет: главный экран кабинета — подписки, и лишний
-        редирект через `/` только запутал бы адресную строку.
-        """
-        return RedirectResponse("/subscriptions", status_code=303)
+    # Корень `/` теперь отдаёт публичная главная (`_add_site_routes`): у сервиса
+    # появилась витрина. Старый редирект на /subscriptions удалён 17.12.2026.
 
     @app.get("/terms", response_class=HTMLResponse)
     def terms_page() -> Response:
