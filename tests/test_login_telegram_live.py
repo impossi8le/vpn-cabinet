@@ -111,7 +111,7 @@ class FakePublicBot:
                 json={
                     "status": "confirmed",
                     "session_token": "bot-session-token",
-                    "expires_at": (NOW + timedelta(days=30)).isoformat(),
+                    "expires_at": (NOW + timedelta(days=60)).isoformat(),
                     "chat_id": decision.get("chat_id", CHAT_ID),
                     "account_id": decision.get("account_id"),
                 },

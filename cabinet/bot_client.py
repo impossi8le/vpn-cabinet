@@ -1620,9 +1620,10 @@ class BotSessionStore:
 
     **Чего адаптер не делает.** Первое: не считает срок и горизонт — это остаётся
     у `SessionService` для хранилища в памяти, а для живого владелец срока — бот
-    (`current` уже отвечает `401` на истёкшую). Второе: не продлевает срок в
-    `touch` — активность обновляет бот на каждом `current` (§4), и второй копии
-    этого правила здесь быть не должно.
+    (`current` уже продлевает `expires_at` на 60 дней от активности и отвечает
+    `401` на истёкшую). Второе: не продлевает срок в `touch` — активность
+    обновляет бот на каждом `current` (§4), и второй копии этого правила здесь
+    быть не должно.
 
     Отказ бота проходит насквозь, кроме одного случая: **код** `unauthorized` от
     `current` — это «сессии нет» (истекла, отозвана, неизвестна), и он
@@ -1652,17 +1653,24 @@ class BotSessionStore:
         вернуть надо его. Параметр остаётся — форма `SessionStore`, и вызывающий
         (`SessionService`) передаёт токен, каким выдал бы его хранилище в памяти.
 
-        Срок и момент создания берутся из ответа бота; если он их не прислал,
-        остаются посчитанные кабинетом — тогда хотя бы форма записи не теряется.
-        Повторный токен бот отдать не может: он генерирует новый на каждую выдачу.
+        Токен, владелец и срок берутся **только из ответа бота**: он владелец
+        таблицы сессий и единственный источник срока (сейчас 60 дней от последней активности).
+        Молчаливая подмена отсутствующего срока локальным `expires_at` дала бы
+        cookie на 180 дней из in-memory `DEFAULT_SESSION_TTL` поверх чужой
+        записи, поэтому неполный ответ — это `BotError`, а не «примерно сработало».
         """
         data = self._bot._request(
             "POST", f"{BOT_PATH}/sessions/for-account", json={"account_id": account_id}
         )
+        issued_token = str(data.get("token", ""))
+        issued_expires_at = _parse_datetime(data.get("expires_at"))
+        issued_account_id = _int_or_zero(data.get("account_id"))
+        if not issued_token or issued_expires_at is None or issued_account_id == 0:
+            raise BotError("invalid_response", "бот не вернул токен, срок или владельца сессии")
         return Session(
-            token=str(data.get("token", "")) or token,
-            account_id=_int_or_zero(data.get("account_id")) or account_id,
-            expires_at=_parse_datetime(data.get("expires_at")) or expires_at,
+            token=issued_token,
+            account_id=issued_account_id,
+            expires_at=issued_expires_at,
             created_at=_parse_datetime(data.get("created_at")) or created_at,
         )
 

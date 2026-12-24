@@ -52,6 +52,7 @@
     {%- else %}
     <a class="btn btn-p btn-sm" href="/buy">Купить подписку</a>
     {%- endif %}
+    <a class="btn btn-ice btn-sm" href="/routes">🧩 Настроить маршруты</a>
   </div>
   {% if summary.download_url %}<p class="connect-link"><a href="/connect">Как подключить →</a></p>{% endif %}
 </div>
@@ -160,6 +161,9 @@
           {%- endif %}
         </dl>
         <p class="sub-note">{{ row.note }}</p>
+        {%- if row.usable %}
+        <a class="btn btn-g btn-sm" href="/routes">🧩 Настроить маршруты</a>
+        {%- endif %}
         {# Предупреждение о близком сроке — отдельная строка, без смены тона:
            «скоро истечёт» — это срок, а не опасность. #}
         {%- if row.expires_soon %}

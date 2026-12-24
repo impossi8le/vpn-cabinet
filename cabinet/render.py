@@ -108,6 +108,7 @@ __all__ = [
     "render_login",
     "render_login_telegram",
     "render_login_waiting",
+    "render_routes",
     "render_telegram_return",
     "render_buy",
     "trial_refusal_note",
@@ -752,6 +753,35 @@ def render_subscriptions(
             referral=referral,
             telegram_required=telegram_required,
         ),
+    )
+
+
+def render_routes(
+    views: list[SubscriptionView],
+    *,
+    error: str | None = None,
+) -> str:
+    """Экран «Настройка маршрутов»: активные профили и вход в редактор.
+
+    Показываем только действующие подписки: настройка маршрутов имеет смысл
+    для работающего профиля. Пустой список без отказа — честное состояние
+    «сначала получите профиль», а при ошибке список неизвестен, поэтому
+    шаблон не утверждает, что профилей нет.
+    """
+    active = [
+        {
+            "id": view.id,
+            "name": view.name,
+            "end_date": _end_date_text(view),
+        }
+        for view in sort_views(views)
+        if view.is_usable
+    ]
+    template = _ENV.get_template("routes.html")
+    return template.render(
+        **_base_context(),
+        active_profiles=active,
+        error=error,
     )
 
 

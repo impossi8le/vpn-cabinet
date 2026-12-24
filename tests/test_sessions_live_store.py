@@ -3,7 +3,7 @@
 Зачем отдельный файл. Кабинет держит сессии в памяти процесса
 (`SingleSessionStore`), поэтому `systemctl restart cabinet-app` разлогинивает
 всех: памяти процесса после перезапуска нет. У бота для этого есть таблица
-`client_sessions` и роуты `/internal/sessions/*`, но кабинет их не зовёт. Здесь
+`client_sessions`, роуты `/internal/sessions/*` и боевой `BotSessionStore`. Здесь
 проверяется **то, ради чего работа делается**: вход, сделанный в одном экземпляре
 приложения, обязан быть узнан **вторым** экземпляром на том же хранилище.
 
@@ -58,11 +58,11 @@ NOW = datetime(2026, 11, 6, 12, 0, tzinfo=UTC)
 MAIL = "user@example.com"
 SUBSCRIPTION_NAME = "Нидерланды · Амстердам"
 
-# Срок сессии у живого бота — 30 дней и **без продления**: так его ставит
+# Срок сессии у живого бота — 60 дней и **без продления**: так его ставит
 # `create_session`, а `touch_session` двигает только `last_seen_at`. Кабинет
-# обязан брать этот срок, а не свой 180-дневный, иначе cookie обещает на 150
+# обязан брать этот срок, а не свой 180-дневный, иначе cookie обещает на 120
 # дней больше, чем сессия живёт.
-SESSION_TTL = timedelta(days=30)
+SESSION_TTL = timedelta(days=60)
 # Срок по умолчанию у самого кабинета (память процесса) — для контраста.
 CABINET_TTL_SECONDS = 180 * 24 * 3600
 
@@ -87,6 +87,8 @@ class _Bot:
         self.api = api
         self.sessions: dict[str, dict] = {}
         self._seq = 0
+        # Логические часы бота: активность (`current`) продлевает срок сессии.
+        self.clock = NOW
         # Бот «пропал»: следующий запрос к нему не дойдёт. Переключается у того
         # же экземпляра приложения — так проверяется недоступность в середине
         # входа, а не только с самого начала.
@@ -103,12 +105,12 @@ class _Bot:
             return None
         self._seq += 1
         token = f"bot-token-{self._seq}"
-        self.sessions[token] = {"account_id": account_id, "expires_at": NOW + SESSION_TTL}
+        self.sessions[token] = {"account_id": account_id, "expires_at": self.clock + SESSION_TTL}
         return {
             "token": token,
-            "expires_at": (NOW + SESSION_TTL).isoformat(),
+            "expires_at": (self.clock + SESSION_TTL).isoformat(),
             "account_id": account_id,
-            "created_at": NOW.isoformat(),
+            "created_at": self.clock.isoformat(),
         }
 
     def current(self, token: str) -> dict | None:
@@ -116,10 +118,14 @@ class _Bot:
 
         `created_at` здесь не отдаётся — так же, как у живого бота: момент
         появления сессии знает только он, и для проверки его не шлют.
+
+        Как и боевой бот, проверка активности продлевает `expires_at` на полный
+        TTL от текущих часов; истёкшая или отозванная сессия — `None` (401).
         """
         record = self.sessions.get(token)
-        if record is None:
+        if record is None or record["expires_at"] <= self.clock:
             return None
+        record["expires_at"] = self.clock + SESSION_TTL
         account = self.api.find_by_id(record["account_id"])
         return {
             "account_id": record["account_id"],
@@ -243,7 +249,7 @@ def _store(bot: _Bot) -> BotStore:
     )
 
 
-def _app(bot: _Bot, sender: FakeMailSender, *, live: bool):
+def _app(bot: _Bot, sender: FakeMailSender, *, live: bool, now=None):
     """Экземпляр приложения на общем хранилище.
 
     `live=True` — боевая сборка: сессии живут у бота (`BotSessionStore`).
@@ -255,7 +261,7 @@ def _app(bot: _Bot, sender: FakeMailSender, *, live: bool):
     builder: dict = {
         "store": store,
         "mail_sender": MailSender(sender=MAIL, transport=sender),
-        "now": lambda: NOW,
+        "now": now or (lambda: NOW),
     }
     if live:
         builder["session_store"] = BotSessionStore(store)
@@ -450,11 +456,11 @@ def test_unreachable_bot_on_a_signed_in_screen_shows_the_outage_screen() -> None
 
 
 def test_live_session_and_its_cookie_use_the_bot_term_not_the_cabinet_ttl() -> None:
-    """Срок живой сессии — 30 дней бота, а не 180 дней кабинета.
+    """Срок живой сессии — 60 дней от активности у бота, а не 180 дней кабинета.
 
-    Бот ставит `expires_at = created_at + 30 дней` и `current` его отдаёт;
-    продления у него нет. Кабинет, считая `now + 180`, обещал бы браузеру вход
-    ещё 150 дней после того, как сессия умерла, и человек с живой cookie получал
+    Бот ставит `expires_at = created_at + 60 дней`, а `current` продлевает его
+    на 60 дней от момента запроса. Кабинет, считая `now + 180`, обещал бы браузеру вход
+    ещё 120 дней после того, как сессия умерла, и человек с живой cookie получал
     бы отказ. Здесь проверяются оба обещания разом: и `resolve` возвращает срок
     из записи, и `Max-Age` cookie — тот же, а не кабинетный TTL.
     """
@@ -480,6 +486,76 @@ def test_live_session_and_its_cookie_use_the_bot_term_not_the_cabinet_ttl() -> N
     view = app.state.sessions.resolve(token)
     assert view is not None
     assert abs((view.expires_at - (NOW + SESSION_TTL)).total_seconds()) <= 60
+
+
+def test_live_session_slides_on_activity_and_cookie_follows_new_term() -> None:
+    """Активность продлевает сессию, и cookie едет за новым сроком бота."""
+    api, _account_id = _api_with_subscription()
+    bot = _Bot(api)
+    sender = FakeMailSender()
+    clock = [NOW]
+    app = _app(bot, sender, live=True, now=lambda: clock[0])
+    client = TestClient(app, raise_server_exceptions=False)
+
+    token = _sign_in(client, sender)
+    assert bot.sessions[token]["expires_at"] == NOW + SESSION_TTL
+
+    # На 45-й день (до старого срока в 60 дней) человек открывает кабинет:
+    # сессия должна продлиться ещё на 60 дней от этого момента.
+    clock[0] = NOW + timedelta(days=45)
+    bot.clock = clock[0]
+    response = client.get("/subscriptions")
+
+    assert response.status_code == 200
+    renewed_at = NOW + timedelta(days=45)
+    assert bot.sessions[token]["expires_at"] == renewed_at + SESSION_TTL
+    max_age = int(re.search(r"Max-Age=(\d+)", response.headers["set-cookie"]).group(1))
+    assert abs(max_age - int(SESSION_TTL.total_seconds())) <= 60
+
+    # На 90-й день — уже позже прежнего дедлайна (день 60), но ещё до нового
+    # (день 105): сессия обязана быть жива, а активность снова сдвинуть срок.
+    clock[0] = NOW + timedelta(days=90)
+    bot.clock = clock[0]
+    later = client.get("/subscriptions")
+
+    assert later.status_code == 200
+    assert bot.sessions[token]["expires_at"] == clock[0] + SESSION_TTL
+
+
+def test_live_session_expires_after_60_idle_days_and_is_not_renewed() -> None:
+    """Без активности 60 дней сессия мертва; заход после срока её не продлевает."""
+    api, _account_id = _api_with_subscription()
+    bot = _Bot(api)
+    sender = FakeMailSender()
+    clock = [NOW]
+    app = _app(bot, sender, live=True, now=lambda: clock[0])
+    client = TestClient(app, raise_server_exceptions=False)
+    token = _sign_in(client, sender)
+    old_expiry = bot.sessions[token]["expires_at"]
+
+    clock[0] = NOW + timedelta(days=61)
+    bot.clock = clock[0]
+    response = client.get("/subscriptions", follow_redirects=False)
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/login"
+    assert bot.sessions[token]["expires_at"] == old_expiry  # не продлена
+
+
+def test_revoked_live_session_is_not_resurrected_by_activity() -> None:
+    api, _account_id = _api_with_subscription()
+    bot = _Bot(api)
+    sender = FakeMailSender()
+    app = _app(bot, sender, live=True)
+    client = TestClient(app, raise_server_exceptions=False)
+    token = _sign_in(client, sender)
+    bot.revoke(token)
+
+    response = client.get("/subscriptions", follow_redirects=False)
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/login"
+    assert token not in bot.sessions
 
 
 # --- 6. 401 не по коду — отказ сервиса, а не «сессии нет» -------------------
@@ -508,3 +584,54 @@ def test_401_with_a_non_contract_code_is_not_read_as_a_missing_session() -> None
         BotSessionStore(wrong).find("any-token")
 
     assert caught.value.code == "invalid_secret"
+
+
+class _IssuingBot:
+    """Минимальный бот для проверки `BotSessionStore.create` без HTTP."""
+
+    def __init__(self, response: dict) -> None:
+        self._response = response
+
+    def _request(self, method: str, path: str, **kwargs):  # noqa: ARG002
+        assert path.endswith("/sessions/for-account")
+        return dict(self._response)
+
+
+def test_create_uses_bot_expires_at_not_local_180_day_fallback() -> None:
+    """Срок сессии в бою задаёт бот (60 дней), а не in-memory TTL кабинета."""
+    bot_expires_at = NOW + SESSION_TTL
+    store = BotSessionStore(
+        _IssuingBot(
+            {
+                "token": "bot-token",
+                "account_id": 7,
+                "expires_at": bot_expires_at.isoformat(),
+                "created_at": NOW.isoformat(),
+            }
+        )
+    )
+
+    session = store.create(
+        account_id=7,
+        token="cabinet-token",
+        expires_at=NOW + timedelta(days=180),
+        created_at=NOW,
+    )
+
+    assert session.token == "bot-token"
+    assert session.expires_at == bot_expires_at
+
+
+def test_create_rejects_bot_response_without_expires_at() -> None:
+    """Без срока от бота кабинет не должен придумывать 180 дней из памяти."""
+    store = BotSessionStore(_IssuingBot({"token": "bot-token", "account_id": 7}))
+
+    with pytest.raises(BotError) as caught:
+        store.create(
+            account_id=7,
+            token="cabinet-token",
+            expires_at=NOW + timedelta(days=180),
+            created_at=NOW,
+        )
+
+    assert caught.value.code == "invalid_response"

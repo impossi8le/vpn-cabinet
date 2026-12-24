@@ -129,6 +129,7 @@ from cabinet.render import (
     render_login_telegram,
     render_login_waiting,
     render_region,
+    render_routes,
     render_site,
     render_subscriptions,
     render_telegram_return,
@@ -891,6 +892,7 @@ def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
                 "Disallow: /login",
                 "Disallow: /buy",
                 "Disallow: /subscriptions",
+                "Disallow: /routes",
                 "Disallow: /account",
                 "Disallow: /region",
                 "Disallow: /payments",
@@ -1954,6 +1956,35 @@ def _add_subscription_routes(
                 sort=sort,
             )
         )
+
+    @app.get("/routes", response_class=HTMLResponse)
+    def routes_page(request: Request) -> Response:
+        """Экран «Настройка маршрутов»: активные профили и переход в редактор.
+
+        Без сессии — редирект на `/login`, как у соседних экранов кабинета.
+        Активные профили берутся из того же списка подписок, что и на
+        `/subscriptions`, а редактор живёт в отдельном Telegram Mini App:
+        сессия utilio.cc в него не передаётся.
+        """
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return RedirectResponse("/login", status_code=303)
+        try:
+            account = store.find_by_id(view.account_id)
+        except BotUnreachable:
+            return _unreachable_screen(SUBSCRIPTIONS_ERROR)
+        if account is None:
+            sessions.sign_out(request.cookies.get(COOKIE_NAME))
+            return RedirectResponse("/login", status_code=303)
+        error = None
+        try:
+            raw = store.subscriptions_for(view.account_id)
+        except Exception:  # noqa: BLE001 - сбой хранилища переводим в экран
+            views: list[SubscriptionView] = []
+            error = SUBSCRIPTIONS_ERROR
+        else:
+            views = subscription_views(raw, now=clock())
+        return HTMLResponse(render_routes(views, error=error))
 
     @app.get("/buy", response_class=HTMLResponse)
     def buy_page(

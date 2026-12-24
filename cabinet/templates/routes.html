@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Настройка маршрутов{% endblock %}
+{% block content %}
+<div class="nav">
+  <a class="back" href="/subscriptions">‹ Назад</a>
+  <span class="t">Настройка маршрутов</span>
+  <span class="side"></span>
+</div>
+
+<h1>Настройка маршрутов</h1>
+<p class="lead">Маршруты определяют, какие сайты идут через VPN, а какие открываются напрямую — например, банки, Госуслуги и локальные сервисы. Так подключение подстраивается под ваши задачи.</p>
+
+{% if error %}
+{# Ошибка списка — не «профилей нет»: не утверждаем пустоту, пока список неизвестен. #}
+<div class="card empty">
+  <p class="empty-t">Не удалось проверить профили</p>
+  <p class="empty-s">{{ error }}</p>
+  <a class="btn btn-g" href="/routes">Повторить</a>
+</div>
+<p class="connect-link"><a href="/connect">Перейти к подключению →</a></p>
+
+{% elif active_profiles %}
+<div class="card routes-profiles">
+  <p class="group-t">Активные профили</p>
+  <ul class="connect-list">
+    {%- for profile in active_profiles %}
+    <li>
+      <span>{{ profile.name }}</span>
+      <span class="routes-profile-meta">{% if profile.end_date %}до {{ profile.end_date }}{% else %}срок не указан{% endif %}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+</div>
+
+<div class="card routes-editor-card">
+  <p class="group-t">Редактор маршрутов</p>
+  <p class="routes-note">Готовые наборы маршрутов уже есть в редакторе — например, «Все российские сервисы». Их можно применить как есть или настроить маршруты под себя.</p>
+  <a class="btn btn-p" href="https://t.me/ConfigurateYourOVPN_bot" target="_blank" rel="noopener">Открыть редактор маршрутов</a>
+  <p class="routes-telegram-note">Откроется Telegram-бот <span class="mono">@ConfigurateYourOVPN_bot</span> (Mini App). Нужен Telegram. Это отдельный вход — сессия utilio.cc в редактор не передаётся.</p>
+</div>
+
+<div class="card routes-help-card">
+  <p class="group-t">Как применить настройку</p>
+  <p class="routes-note">После настройки маршрутов в редакторе вернитесь на экран подключения: там можно скачать актуальный <span class="mono">.ovpn</span> и открыть его в OpenVPN Connect.</p>
+  <a class="btn btn-g btn-sm" href="/connect">Перейти к подключению</a>
+</div>
+
+{% else %}
+{# Пустой список — известное состояние: предлагаем получить профиль, а не ведём в редактор впустую. #}
+<div class="card empty">
+  <p class="empty-t">Сначала получите VPN-профиль</p>
+  <p class="empty-s">Настройка маршрутов работает с активным профилем. Первые 7 дней бесплатны, карта не нужна — профиль появится после выдачи.</p>
+  <a class="btn btn-p" href="/buy">Начать 7 дней бесплатно</a>
+  <a class="btn btn-g" href="/connect">Перейти к подключению</a>
+</div>
+{% endif %}
+{% endblock %}

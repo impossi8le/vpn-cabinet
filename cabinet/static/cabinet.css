@@ -538,3 +538,13 @@ p + .btn { margin-top: 12px; }
 .steps-3__body .btn { margin-top: 8px; display: inline-flex; }
 .connect-alt { margin-top: 14px; color: var(--ash); font-size: 12.5px; line-height: 1.5; }
 .connect-alt a { color: var(--ice); }
+
+/* --- Настройка маршрутов: /routes и карточка на /connect ---------------- */
+.routes-entry-card { margin-bottom: 16px; }
+.routes-profiles { margin-bottom: 12px; }
+.routes-profiles .group-t { margin-bottom: 4px; }
+.routes-profile-meta { color: var(--ash); font-size: 12.5px; text-align: right; }
+.routes-editor-card, .routes-help-card { margin-bottom: 12px; }
+.routes-note { color: var(--text-secondary); font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
+.routes-telegram-note { margin: 10px 0 0; color: var(--ash); font-size: 12px; line-height: 1.55; }
+.routes-help-card .group-t { margin-bottom: 8px; }
