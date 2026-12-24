@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Редактор маршрутов{% endblock %}
+{% block content %}
+<div class="nav">
+  <a class="back" href="/routes">‹ Назад</a>
+  <span class="t">Редактор маршрутов</span>
+  <span class="side"></span>
+</div>
+
+<h1>Редактор маршрутов</h1>
+<p class="lead">Добавьте сайты, IP или подсети в обход VPN либо уберите лишние. Меняются только строки <span class="mono">route</span> — сертификат, ключи и срок профиля остаются прежними.</p>
+
+{% if error %}
+<div class="card routes-error" role="alert"><p>{{ error }}</p></div>
+{% endif %}
+
+<div class="routes-profile-tabs" aria-label="Выбор профиля">
+  {% for p in profiles %}
+  <a class="routes-profile-tab{% if p.selected %} is-active{% endif %}" href="/routes/edit?profile={{ p.id|urlencode }}">{{ p.name }}</a>
+  {% endfor %}
+</div>
+
+<form id="route-form" method="post" action="/routes/apply" class="routes-form">
+  <input type="hidden" name="profile" value="{{ selected.id }}">
+
+  <div class="card">
+    <p class="group-t">Быстрые наборы</p>
+    <label class="routes-preset">
+      <input type="checkbox" name="presets" value="ru"{% if 'ru' in presets_selected %} checked{% endif %}>
+      <span><b>🇷🇺 Все российские сервисы</b><small>Банки, Госуслуги, ВК, Яндекс, Ozon и остальные сервисы из каталога. Остальной трафик останется в туннеле.</small></span>
+    </label>
+    <label class="routes-preset">
+      <input type="checkbox" name="presets" value="banks"{% if 'banks' in presets_selected %} checked{% endif %}>
+      <span><b>🏦 Банки и Госуслуги</b><small>Сбер, Тинькофф и Госуслуги напрямую — если банк не пускает через VPN. Остальной трафик останется в туннеле.</small></span>
+    </label>
+    <p class="routes-hint">Наборы можно сочетать со своими сайтами и адресами ниже.</p>
+  </div>
+
+  <div class="card">
+    <label class="group-t" for="add">Добавить в обход VPN</label>
+    <textarea id="add" name="add" rows="3" maxlength="4000" placeholder="vk.com, ozon.ru, 8.8.8.8, 10.10.0.0/16">{{ add_text }}</textarea>
+    <p class="routes-hint">Домены и ссылки (например, <span class="mono">https://www.ozon.ru/</span>), отдельные IP и подсети CIDR. Несколько целей — через строку, пробел или запятую. Для подсетей доступна маска не шире /8.</p>
+  </div>
+
+  <div class="card">
+    <p class="group-t">Сейчас в обходе VPN — {{ routes|length }}</p>
+    {% if routes %}
+    <p class="routes-hint">Отметьте маршруты, которые нужно убрать:</p>
+    <div class="routes-edit-list">
+      {% for r in routes %}
+      <label class="routes-check">
+        <input type="checkbox" name="remove" value="{{ r.cidr }}"{% if r.cidr in remove_selected %} checked{% endif %}>
+        <span class="mono">{{ r.cidr }}</span>
+        {% if r.source %}<span class="routes-src">{{ r.source }}</span>{% endif %}
+      </label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="routes-hint">В этом профиле пока нет отдельных маршрутов — весь трафик идёт через VPN.</p>
+    {% endif %}
+    <label for="remove_text">Убрать вручную (если не отмечали выше)</label>
+    <textarea id="remove_text" name="remove_text" rows="2" maxlength="4000" placeholder="vk.com, 10.10.0.0/16">{{ remove_text }}</textarea>
+    <p class="routes-hint">Удаление домена убирает все его подсети из обхода. Сертификат и ключи не меняются.</p>
+  </div>
+
+  <div class="routes-actions">
+    <button class="btn btn-p" type="submit" name="scope" value="current">Применить и скачать .ovpn</button>
+    <button class="btn btn-g" type="submit" name="scope" value="all">Применить ко всем профилям ({{ profiles|length }})</button>
+    <a class="btn btn-g" href="/routes">Отмена</a>
+  </div>
+  <p class="routes-hint">Изменения не сохраняются на сервере: вы получите новый файл (или ZIP для всех профилей). Импортируйте его в VPN-клиент вместо старого профиля с тем же именем.</p>
+</form>
+{% endblock %}

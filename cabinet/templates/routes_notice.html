@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Редактор маршрутов{% endblock %}
+{% block content %}
+<div class="nav">
+  <a class="back" href="/routes">‹ К настройке маршрутов</a>
+  <span class="t">Редактор маршрутов</span>
+  <span class="side"></span>
+</div>
+<div class="card empty">
+  <p class="empty-t">Файлы не найдены</p>
+  <p class="empty-s">{{ message }}</p>
+  <a class="btn btn-p" href="/routes">Вернуться к редактору</a>
+</div>
+{% endblock %}

@@ -548,3 +548,28 @@ p + .btn { margin-top: 12px; }
 .routes-note { color: var(--text-secondary); font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
 .routes-telegram-note { margin: 10px 0 0; color: var(--ash); font-size: 12px; line-height: 1.55; }
 .routes-help-card .group-t { margin-bottom: 8px; }
+
+/* --- Нативный редактор маршрутов (/routes/edit) --- */
+.routes-profile-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.routes-profile-tab { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .12); color: var(--text-secondary); text-decoration: none; font-size: 13px; }
+.routes-profile-tab.is-active { background: var(--ice); color: #06130d; border-color: transparent; font-weight: 600; }
+.routes-form label { display: block; }
+.routes-form textarea { width: 100%; margin-top: 8px; padding: 12px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.45; color: inherit; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .13); border-radius: 12px; }
+.routes-form textarea:focus { outline: 2px solid var(--ice); outline-offset: 1px; }
+.routes-preset { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; cursor: pointer; }
+.routes-preset + .routes-preset { border-top: 1px solid rgba(255, 255, 255, .07); }
+.routes-preset b { display: block; font-size: 14px; font-weight: 600; }
+.routes-preset small { display: block; margin-top: 3px; color: var(--ash); font-size: 12.5px; line-height: 1.5; }
+.routes-preset input, .routes-check input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; accent-color: var(--ice); }
+.routes-edit-list { max-height: 280px; overflow: auto; margin: 8px 0 12px; padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; }
+.routes-check { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; cursor: pointer; }
+.routes-check + .routes-check { border-top: 1px solid rgba(255, 255, 255, .06); }
+.routes-src { margin-left: auto; color: var(--ash); font-size: 12px; text-align: right; }
+.routes-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.routes-error { margin-bottom: 12px; padding: 12px 14px; border-color: rgba(255, 120, 100, .45); color: #ffb3a7; font-size: 14px; line-height: 1.5; }
+.routes-result { margin-bottom: 10px; }
+.routes-result.is-ok { border-color: rgba(57, 217, 138, .35); }
+.routes-result.is-warn { border-color: rgba(255, 190, 100, .35); }
+.routes-result-line { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.routes-results { margin: 12px 0; }
+.routes-download-all { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }

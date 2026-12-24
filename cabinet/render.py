@@ -107,8 +107,12 @@ __all__ = [
     "render_linking",
     "render_login",
     "render_login_telegram",
+    "render_miniapp",
     "render_login_waiting",
     "render_routes",
+    "render_routes_edit",
+    "render_routes_notice",
+    "render_routes_result",
     "render_telegram_return",
     "render_buy",
     "trial_refusal_note",
@@ -783,6 +787,64 @@ def render_routes(
         active_profiles=active,
         error=error,
     )
+
+
+def render_routes_edit(
+    *,
+    profiles: list[dict],
+    selected: dict,
+    routes: list[dict],
+    error: str | None = None,
+    add_text: str = "",
+    remove_text: str = "",
+    presets_selected: list[str] | None = None,
+    remove_selected: list[str] | None = None,
+) -> str:
+    """Форма настройки маршрутов выбранного профиля (нативная, без Telegram)."""
+    template = _ENV.get_template("routes_edit.html")
+    return template.render(
+        **_base_context(),
+        profiles=profiles,
+        selected=selected,
+        routes=routes,
+        error=error,
+        add_text=add_text,
+        remove_text=remove_text,
+        presets_selected=presets_selected or [],
+        remove_selected=remove_selected or [],
+    )
+
+
+def render_routes_result(
+    *,
+    results: list[dict],
+    download_all_url: str | None = None,
+    changed_count: int = 0,
+) -> str:
+    """Итог правки маршрутов по одному или нескольким профилям."""
+    template = _ENV.get_template("routes_result.html")
+    return template.render(
+        **_base_context(),
+        results=results,
+        download_all_url=download_all_url,
+        changed_count=changed_count,
+    )
+
+
+def render_routes_notice(message: str) -> str:
+    """Понятный экран, когда ссылка на готовые файлы истекла/не найдена."""
+    template = _ENV.get_template("routes_notice.html")
+    return template.render(**_base_context(), message=message)
+
+
+def render_miniapp(*, next_url: str = "/subscriptions") -> str:
+    """Стартовая страница Telegram Mini App: JS получает initData и входит.
+
+    Никаких данных аккаунта в разметке нет — их отдаёт только `/miniapp/auth`
+    после проверки подписи initData ботом. `next_url` ограничен роутером
+    белым списком путей кабинета.
+    """
+    return _ENV.get_template("miniapp.html").render(next_url=next_url)
 
 
 # --- покупка: тариф и число устройств (#36) ------------------------------

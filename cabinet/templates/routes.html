@@ -27,6 +27,7 @@
     <li>
       <span>{{ profile.name }}</span>
       <span class="routes-profile-meta">{% if profile.end_date %}до {{ profile.end_date }}{% else %}срок не указан{% endif %}</span>
+      <a class="btn btn-p btn-sm" href="/routes/edit?profile={{ profile.id|urlencode }}">✏️ Редактировать маршруты</a>
     </li>
     {%- endfor %}
   </ul>
@@ -34,14 +35,14 @@
 
 <div class="card routes-editor-card">
   <p class="group-t">Редактор маршрутов</p>
-  <p class="routes-note">Готовые наборы маршрутов уже есть в редакторе — например, «Все российские сервисы». Их можно применить как есть или настроить маршруты под себя.</p>
-  <a class="btn btn-p" href="https://t.me/ConfigurateYourOVPN_bot" target="_blank" rel="noopener">Открыть редактор маршрутов</a>
-  <p class="routes-telegram-note">Откроется Telegram-бот <span class="mono">@ConfigurateYourOVPN_bot</span> (Mini App). Нужен Telegram. Это отдельный вход — сессия utilio.cc в редактор не передаётся.</p>
+  <p class="routes-note">Встроенный редактор на сайте: добавляйте домены, IP и подсети, выбирайте готовые наборы — например, «Все российские сервисы» — и применяйте изменения к одному профилю или сразу ко всем.</p>
+  <a class="btn btn-p" href="/routes/edit?profile={{ active_profiles[0].id|urlencode }}">✏️ Открыть редактор на сайте</a>
+  <p class="routes-hint">Также можно открыть старый Telegram-редактор: <a href="https://t.me/ConfigurateYourOVPN_bot" target="_blank" rel="noopener">Открыть редактор маршрутов в Telegram</a>. Откроется Telegram-бот <span class="mono">@ConfigurateYourOVPN_bot</span> (Mini App). Нужен Telegram. Это отдельный вход — сессия utilio.cc в редактор не передаётся.</p>
 </div>
 
 <div class="card routes-help-card">
   <p class="group-t">Как применить настройку</p>
-  <p class="routes-note">После настройки маршрутов в редакторе вернитесь на экран подключения: там можно скачать актуальный <span class="mono">.ovpn</span> и открыть его в OpenVPN Connect.</p>
+  <p class="routes-note">Редактор создаёт обновлённый файл <span class="mono">.ovpn</span>. Скачайте его и импортируйте в VPN-клиент, предварительно удалив старый профиль с тем же именем. Исходный профиль на сервере не перезаписывается — скачивание на <a href="/connect">Подключении</a> отдаёт исходный файл.</p>
   <a class="btn btn-g btn-sm" href="/connect">Перейти к подключению</a>
 </div>
 

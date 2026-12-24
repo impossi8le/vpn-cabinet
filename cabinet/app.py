@@ -128,12 +128,23 @@ from cabinet.render import (
     render_login,
     render_login_telegram,
     render_login_waiting,
+    render_miniapp,
     render_region,
     render_routes,
+    render_routes_edit,
+    render_routes_notice,
+    render_routes_result,
     render_site,
     render_subscriptions,
     render_telegram_return,
     trial_refusal_note,
+)
+from cabinet.routes_editor import (
+    EditedFile,
+    RouteExportStore,
+    build_archive,
+    parse_target_text,
+    safe_filename,
 )
 from cabinet.sessions import SessionService, SessionStore, SessionView, SingleSessionStore
 from cabinet.signin import MailSignInError, SignInError, SignInService
@@ -893,6 +904,7 @@ def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
                 "Disallow: /buy",
                 "Disallow: /subscriptions",
                 "Disallow: /routes",
+                "Disallow: /miniapp",
                 "Disallow: /account",
                 "Disallow: /region",
                 "Disallow: /payments",
@@ -990,6 +1002,140 @@ def _add_login_routes(
     def privacy_page() -> Response:
         """Политика конфиденциальности — вторая ссылка с экрана входа."""
         return HTMLResponse(render_legal("privacy"))
+
+    @app.get("/miniapp", response_class=HTMLResponse)
+    def miniapp_page(request: Request, next: str = Query(default="")) -> Response:
+        """Точка входа Mini App: уже вошедшего ведём в кабинет, остальным — JS-старт.
+
+        Telegram WebApp открывает эту страницу внутри Telegram. `initData`
+        доступен только JavaScript-у этой страницы; сам по себе GET ничего не
+        меняет и cookie не выдаёт.
+        """
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        target = _miniapp_target(next)
+        if view is not None:
+            return RedirectResponse(target, status_code=303)
+        return HTMLResponse(render_miniapp(next_url=target))
+
+    @app.post("/miniapp/auth")
+    def miniapp_auth(
+        request: Request,
+        init_data: str = Form(default=""),
+        next: str = Form(default=""),
+    ) -> Response:
+        """Автовход в сайт по Telegram WebApp initData.
+
+        Подпись проверяет только бот (у сайта нет Telegram-токена). После этого
+        сайт говорит боту выдать свою сессию и кладёт её в обычную HttpOnly
+        cookie — внутри Telegram дальше открываются все страницы кабинета.
+        """
+        if not _same_origin_post(request):
+            return JSONResponse(
+                {"ok": False, "message": "Запрос с другого сайта отклонён."},
+                status_code=403,
+            )
+        target = _miniapp_target(next)
+        if not init_data or len(init_data) > 16384:
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "message": "Откройте кабинет из Telegram — автоматический вход не сработал.",
+                },
+                status_code=400,
+            )
+        try:
+            account_id = store.miniapp_login(init_data)
+        except BotUnreachable:
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "message": "Сервис временно недоступен. Попробуйте ещё раз через минуту.",
+                },
+                status_code=503,
+            )
+        except BotError as exc:
+            if exc.code == "consent_required":
+                return JSONResponse(
+                    {
+                        "ok": False,
+                        "message": (
+                            "Сначала откройте бота @free1vpnbot и нажмите /start, "
+                            "чтобы подтвердить согласие, затем вернитесь в кабинет."
+                        ),
+                    },
+                    status_code=403,
+                )
+            if exc.code in ("invalid_init_data", "init_data_expired"):
+                return JSONResponse(
+                    {
+                        "ok": False,
+                        "message": (
+                            "Вход через Telegram устарел. Закройте и снова откройте "
+                            "кабинет из Telegram."
+                        ),
+                    },
+                    status_code=401,
+                )
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "message": "Не удалось подтвердить вход через Telegram. Попробуйте ещё раз.",
+                },
+                status_code=502,
+            )
+        try:
+            issued = store.create_session_for_account(account_id)
+        except BotUnreachable:
+            return JSONResponse(
+                {
+                    "ok": False,
+                    "message": "Сервис временно недоступен. Попробуйте ещё раз через минуту.",
+                },
+                status_code=503,
+            )
+        except BotError:
+            return JSONResponse(
+                {"ok": False, "message": "Не удалось выдать сессию. Попробуйте ещё раз."},
+                status_code=502,
+            )
+        fallback_url = ""
+        try:
+            issued_handoff = store.issue_handoff(account_id, HANDOFF_AUDIENCE_WEB)
+            fallback_url = str(issued_handoff.get("url") or "")
+        except Exception:  # noqa: BLE001 - запасной вход в браузере не ломает Mini App
+            fallback_url = ""
+        response = JSONResponse({"ok": True, "redirect": target, "fallback_url": fallback_url})
+        max_age = sessions.ttl
+        if issued.expires_at is not None:
+            expires_at = issued.expires_at
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=UTC)
+            remaining = expires_at - datetime.now(UTC)
+            if remaining > timedelta(0):
+                max_age = remaining
+        _set_session_cookie(
+            response,
+            issued.token,
+            max_age=max_age,
+            secure=_cookie_secure(request),
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/miniapp/session")
+    def miniapp_session(request: Request) -> JSONResponse:
+        """Проверка, что cookie сессии пережила вход внутри WebView/iframe.
+
+        Нужна только JavaScript-у Mini App: в Telegram Web iframe может не
+        принять SameSite=Lax cookie; тогда страница предлагает открыть кабинет
+        в браузере по запасной одноразовой ссылке.
+        """
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return JSONResponse(
+                {"ok": False}, status_code=401, headers={"Cache-Control": "no-store"}
+            )
+        return JSONResponse({"ok": True}, headers={"Cache-Control": "no-store"})
 
     @app.get("/login", response_class=HTMLResponse)
     def login_form(
@@ -1793,6 +1939,14 @@ def _same_origin_post(request: Request) -> bool:
     return urlsplit(source).netloc == (request.headers.get("host") or "")
 
 
+MINIAPP_TARGETS = frozenset(("/subscriptions", "/routes", "/connect", "/account"))
+
+
+def _miniapp_target(value: str) -> str:
+    """Куда вернуть человека после входа Mini App — только свои экраны."""
+    return value if value in MINIAPP_TARGETS else "/subscriptions"
+
+
 def _cookie_secure(request: Request) -> bool:
     """Пришёл ли запрос по https — решает флаг `Secure` у cookie.
 
@@ -1924,6 +2078,7 @@ def _add_subscription_routes(
     оплаты конфигурации уходят **письмом** (вебхук), и это единственная доставка
     для человека, который не может открыть Telegram.
     """
+    route_exports = RouteExportStore()
 
     @app.get("/subscriptions", response_class=HTMLResponse)
     def subscriptions_page(request: Request, sort: str | None = Query(default=None)) -> Response:
@@ -1999,6 +2154,286 @@ def _add_subscription_routes(
         else:
             views = subscription_views(raw, now=clock())
         return HTMLResponse(render_routes(views, error=error))
+
+    def _routes_edit_screen(
+        account_id: int,
+        profile_id: str = "",
+        *,
+        error: str | None = None,
+        add_text: str = "",
+        remove_text: str = "",
+        presets_selected: list[str] | None = None,
+        remove_selected: list[str] | None = None,
+        status_code: int = 200,
+    ) -> Response:
+        """Собрать экран редактора для выбранного активного профиля."""
+        try:
+            raw = store.subscriptions_for(account_id)
+        except BotUnreachable:
+            return HTMLResponse(
+                render_routes_notice("Сервис временно недоступен. Попробуйте позже."),
+                status_code=503,
+            )
+        except Exception:  # noqa: BLE001 - сбой хранилища переводим в экран
+            return HTMLResponse(
+                render_routes_notice(SUBSCRIPTIONS_ERROR), status_code=502
+            )
+        views = subscription_views(raw, now=clock())
+        active = [v for v in views if v.is_usable]
+        if not active:
+            return RedirectResponse("/routes", status_code=303)
+        selected = next((v for v in active if v.id == profile_id), active[0])
+        routes: list[dict] = []
+        load_error = None
+        try:
+            routes = store.routes_inspect(account_id, selected.id)
+        except BotUnreachable:
+            load_error = "Не удалось загрузить маршруты: сервис временно недоступен."
+        except BotError as exc:
+            if exc.code == "editor_unavailable":
+                load_error = "Редактор маршрутов временно недоступен. Попробуйте позже."
+            elif exc.code in ("config_not_found", "subscription_expired", "config_retired"):
+                load_error = "Профиль больше не доступен для редактирования. Обновите список."
+            else:
+                load_error = "Не удалось загрузить маршруты этого профиля."
+        profiles = [
+            {"id": v.id, "name": v.name, "selected": v.id == selected.id}
+            for v in active
+        ]
+        return HTMLResponse(
+            render_routes_edit(
+                profiles=profiles,
+                selected={"id": selected.id, "name": selected.name},
+                routes=routes,
+                error=error or load_error,
+                add_text=add_text,
+                remove_text=remove_text,
+                presets_selected=presets_selected or [],
+                remove_selected=remove_selected or [],
+            ),
+            status_code=status_code,
+        )
+
+    @app.get("/routes/edit", response_class=HTMLResponse)
+    def routes_edit_page(request: Request, profile: str = Query(default="")) -> Response:
+        """Нативный редактор маршрутов в сессии utilio.cc."""
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return RedirectResponse("/login", status_code=303)
+        try:
+            account = store.find_by_id(view.account_id)
+        except BotUnreachable:
+            return _unreachable_screen(SUBSCRIPTIONS_ERROR)
+        if account is None:
+            sessions.sign_out(request.cookies.get(COOKIE_NAME))
+            return RedirectResponse("/login", status_code=303)
+        return _routes_edit_screen(view.account_id, profile)
+
+    @app.post("/routes/apply", response_class=HTMLResponse)
+    def routes_apply(
+        request: Request,
+        profile: str = Form(default=""),
+        scope: str = Form(default="current"),
+        presets: list[str] | None = Form(default=None),  # noqa: B008
+        remove: list[str] | None = Form(default=None),  # noqa: B008
+        add: str = Form(default=""),
+        remove_text: str = Form(default=""),
+    ) -> Response:
+        """Применить правку к профилю или всем активным и выдать файлы."""
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return RedirectResponse("/login", status_code=303)
+        if not _same_origin_post(request):
+            return HTMLResponse(
+                render_routes_notice("Запрос с другого сайта отклонён."),
+                status_code=403,
+            )
+        try:
+            account = store.find_by_id(view.account_id)
+        except BotUnreachable:
+            return HTMLResponse(
+                render_routes_notice(
+                    "Сервис временно недоступен. Попробуйте ещё раз через минуту."
+                ),
+                status_code=503,
+            )
+        if account is None:
+            sessions.sign_out(request.cookies.get(COOKIE_NAME))
+            return RedirectResponse("/login", status_code=303)
+        try:
+            raw = store.subscriptions_for(view.account_id)
+        except BotUnreachable:
+            return HTMLResponse(
+                render_routes_notice("Сервис временно недоступен. Попробуйте позже."),
+                status_code=503,
+            )
+        except Exception:  # noqa: BLE001
+            return HTMLResponse(
+                render_routes_notice(SUBSCRIPTIONS_ERROR), status_code=502
+            )
+        active = [v for v in subscription_views(raw, now=clock()) if v.is_usable]
+        if not active:
+            return RedirectResponse("/routes", status_code=303)
+        active_by_id = {v.id: v for v in active}
+        if scope == "all":
+            config_ids = [v.id for v in active]
+            selected = next((v for v in active if v.id == profile), active[0])
+        else:
+            selected = active_by_id.get(profile) or active[0]
+            config_ids = [selected.id]
+
+        presets_values = [str(v) for v in (presets or [])]
+        if any(v not in ("ru", "banks") for v in presets_values):
+            return _routes_edit_screen(
+                view.account_id, selected.id,
+                error="Неизвестный набор маршрутов.",
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
+                status_code=400,
+            )
+        try:
+            add_values = parse_target_text(add)
+            remove_values = parse_target_text(remove_text)
+        except ValueError as exc:
+            return _routes_edit_screen(
+                view.account_id, selected.id,
+                error=str(exc), add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
+                status_code=400,
+            )
+        remove_all = list(dict.fromkeys([*(remove or []), *remove_values]))
+        if not presets_values and not add_values and not remove_all:
+            return _routes_edit_screen(
+                view.account_id, selected.id,
+                error="Выберите набор, добавьте сайты/адреса или отметьте маршруты для удаления.",
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
+                status_code=400,
+            )
+        try:
+            raw_results = store.routes_apply(
+                view.account_id,
+                config_ids,
+                presets=presets_values,
+                add=add_values,
+                remove=remove_all,
+            )
+        except BotUnreachable:
+            return _routes_edit_screen(
+                view.account_id, selected.id,
+                error="Сервис временно недоступен. Попробуйте ещё раз через минуту.",
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
+                status_code=503,
+            )
+        except BotError as exc:
+            message = (
+                "Профиль больше не активен — обновите список."
+                if exc.code in ("config_not_found", "subscription_expired")
+                else "Не удалось применить изменения. Попробуйте ещё раз."
+            )
+            return _routes_edit_screen(
+                view.account_id, selected.id, error=message,
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
+                status_code=(
+                    400 if exc.code in ("config_not_found", "subscription_expired") else 502
+                ),
+            )
+
+        result_views: list[dict] = []
+        edited_files: list[EditedFile] = []
+        for item in raw_results:
+            if not isinstance(item, dict):
+                continue
+            raw_filename = item.get("filename") or f"{item.get('config_id', 'config')}.ovpn"
+            filename = safe_filename(str(raw_filename))
+            added = item.get("added") or []
+            removed = item.get("removed") or []
+            cidrs = [
+                str(a.get("cidr")) for a in added
+                if isinstance(a, dict) and a.get("cidr")
+            ]
+            skipped = [str(v) for v in (item.get("skipped") or [])]
+            is_ok = bool(item.get("success") and item.get("changed") and item.get("ovpn_text"))
+            message = str(item.get("message") or "")
+            error_code = str(item.get("error") or "")
+            if not is_ok:
+                if error_code in ("already_present", "nothing_changed"):
+                    message = message or "Маршруты уже есть в обходе — менять нечего."
+                elif error_code == "editor_unavailable":
+                    message = "Редактор маршрутов временно недоступен. Попробуйте позже."
+                elif not message:
+                    message = "Не удалось применить изменения к этому профилю."
+            download_url = None
+            if is_ok:
+                edited_files.append(EditedFile(filename, str(item.get("ovpn_text"))))
+                download_url = f"__pending__/{len(edited_files) - 1}"
+            result_views.append({
+                "filename": filename,
+                "ok": is_ok,
+                "changed": bool(item.get("changed")),
+                "added_count": len(added),
+                "removed_count": len(removed),
+                "added_preview": (
+                    ", ".join(cidrs[:10]) + ("…" if len(cidrs) > 10 else "")
+                ),
+                "skipped": skipped,
+                "message": message,
+                "download_url": download_url,
+            })
+        token = route_exports.put(view.account_id, edited_files) if edited_files else None
+        for rv in result_views:
+            if token and rv["download_url"]:
+                idx = rv["download_url"].rsplit("/", 1)[-1]
+                rv["download_url"] = f"/routes/download/{token}/{idx}"
+        download_all_url = (
+            f"/routes/download/{token}/all" if token and len(edited_files) > 1 else None
+        )
+        return HTMLResponse(
+            render_routes_result(
+                results=result_views,
+                download_all_url=download_all_url,
+                changed_count=len(edited_files),
+            )
+        )
+
+    @app.get("/routes/download/{token}/{target}")
+    def routes_download(request: Request, token: str, target: str) -> Response:
+        """Отдать готовый отредактированный .ovpn или ZIP; только владельцу."""
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return RedirectResponse("/login", status_code=303)
+        batch = route_exports.get(token, view.account_id)
+        if batch is None:
+            return HTMLResponse(
+                render_routes_notice(
+                    "Файлы устарели или уже удалены (ссылка живёт 15 минут). "
+                    "Вернитесь в редактор и примените изменения ещё раз."
+                ),
+                status_code=404,
+            )
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        if target == "all":
+            archive = build_archive(batch)
+            headers["Content-Disposition"] = 'attachment; filename="utilio-routes.zip"'
+            return Response(content=archive, media_type="application/zip", headers=headers)
+        try:
+            index = int(target)
+        except ValueError:
+            index = -1
+        if index < 0 or index >= len(batch.files):
+            return HTMLResponse(
+                render_routes_notice("Файл не найден. Вернитесь в редактор и попробуйте снова."),
+                status_code=404,
+            )
+        item = batch.files[index]
+        headers["Content-Disposition"] = f'attachment; filename="{item.filename}"'
+        return Response(
+            content=item.content.encode("utf-8"),
+            media_type="application/octet-stream",
+            headers=headers,
+        )
 
     @app.get("/buy", response_class=HTMLResponse)
     def buy_page(

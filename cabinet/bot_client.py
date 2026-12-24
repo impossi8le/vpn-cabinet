@@ -1258,6 +1258,72 @@ class BotStore:
             "expires_at": str(data.get("expires_at") or ""),
         }
 
+    def miniapp_login(self, init_data: str) -> int:
+        """Подтвердить Telegram WebApp initData у бота и вернуть account_id.
+
+        Сайт не знает Telegram-токен и не разбирает подпись сам; initData идёт
+        только по loopback с общим секретом, не логируется и не сохраняется.
+        """
+        if not init_data:
+            raise BotError("invalid_init_data", "пустой initData", status=401)
+        data = self._request(
+            "POST", f"{BOT_PATH}/auth/miniapp", json={"init_data": init_data}
+        )
+        account_id = _int_or_zero(data.get("account_id"))
+        chat_id = _int_or_zero(data.get("chat_id"))
+        if account_id <= 0 or chat_id <= 0:
+            raise BotError("invalid_response", "бот не вернул аккаунт Mini App")
+        return account_id
+
+    def create_session_for_account(self, account_id: int) -> IssuedSession:
+        """Выдать сессию кабинета аккаунту (`POST /internal/sessions/for-account`).
+
+        Нужно для входа в Mini App: после проверки initData кабинет сам ставит
+        HttpOnly-cookie с токеном, который выдал бот.
+        """
+        data = self._request(
+            "POST", f"{BOT_PATH}/sessions/for-account", json={"account_id": int(account_id)}
+        )
+        issued = IssuedSession.from_api(data)
+        if not issued.token or issued.expires_at is None or issued.account_id != int(account_id):
+            raise BotError("invalid_response", "бот не вернул сессию аккаунта")
+        return issued
+
+    def routes_inspect(self, account_id: int, config_id: str) -> list[dict[str, Any]]:
+        """Разобрать маршруты активного профиля через бота/редактор."""
+        data = self._get(
+            f"{BOT_PATH}/accounts/{int(account_id)}/routes/{quote(str(config_id), safe='')}"
+        )
+        routes = data.get("routes")
+        if not isinstance(routes, list):
+            raise BotError("invalid_response", "бот не вернул маршруты профиля")
+        return routes
+
+    def routes_apply(
+        self,
+        account_id: int,
+        config_ids: list[str],
+        *,
+        presets: list[str] | None = None,
+        add: list[str] | None = None,
+        remove: list[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Применить правку маршрутов к выбранным профилям; вернуть отчёты и файлы."""
+        data = self._request(
+            "POST",
+            f"{BOT_PATH}/accounts/{int(account_id)}/routes/apply",
+            json={
+                "config_ids": [str(v) for v in config_ids],
+                "presets": [str(v) for v in (presets or [])],
+                "add": [str(v) for v in (add or [])],
+                "remove": [str(v) for v in (remove or [])],
+            },
+        )
+        results = data.get("results")
+        if not isinstance(results, list):
+            raise BotError("invalid_response", "бот не вернул результаты правки маршрутов")
+        return results
+
     def get_balance(self, account_id: int) -> Balance:
         """Накопленный кредит. Отсутствие Telegram — `BotError` с кодом
         `telegram_required`, который вызывающий отличает от нуля."""

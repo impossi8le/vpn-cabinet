@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Маршруты обновлены{% endblock %}
+{% block content %}
+<div class="nav">
+  <a class="back" href="/routes">‹ К настройке маршрутов</a>
+  <span class="t">Результат настройки</span>
+  <span class="side"></span>
+</div>
+
+<h1>{% if changed_count %}Маршруты готовы{% else %}Изменений нет{% endif %}</h1>
+<p class="lead">Правка применена к выбранным профилям. Сертификаты и ключи не менялись — это те же профили, только с новыми строками <span class="mono">route</span>.</p>
+
+{% if download_all_url %}
+<div class="routes-download-all">
+  <a class="btn btn-p" href="{{ download_all_url }}">⬇️ Скачать все файлы (ZIP · {{ changed_count }})</a>
+  <a class="btn btn-g" href="/routes">Настроить ещё</a>
+</div>
+{% endif %}
+
+<div class="routes-results">
+  {% for item in results %}
+  <div class="card routes-result{% if item.ok %} is-ok{% else %} is-warn{% endif %}">
+    <p class="group-t">{{ item.filename }}</p>
+    {% if item.ok %}
+    <p class="routes-result-line">Добавлено маршрутов: <b>{{ item.added_count }}</b> · удалено: <b>{{ item.removed_count }}</b></p>
+    {% if item.added_preview %}<p class="routes-hint">Добавлены: <span class="mono">{{ item.added_preview }}</span></p>{% endif %}
+    {% if item.skipped %}<p class="routes-hint">Не удалось определить адреса: {{ item.skipped|join(', ') }}</p>{% endif %}
+    {% if item.download_url %}<a class="btn btn-p btn-sm" href="{{ item.download_url }}">⬇️ Скачать {{ item.filename }}</a>{% endif %}
+    {% else %}
+    <p class="routes-result-line">{{ item.message }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card routes-help-card">
+  <p class="group-t">Как применить файл</p>
+  <p class="routes-note">В VPN-клиенте удалите старый профиль с тем же именем и импортируйте скачанный файл — иначе клиент продолжит подключаться по старой копии.</p>
+  <p class="routes-hint">Исходный профиль на сервере не изменяется: повторное скачивание в <a href="/connect">Подключении</a> даёт исходный файл, а не этот отредактированный. Ссылка на готовые файлы живёт 15 минут.</p>
+</div>
+{% endblock %}
