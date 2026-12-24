@@ -1231,6 +1231,33 @@ class BotStore:
         """
         return self._request_bytes("GET", f"{BOT_PATH}/accounts/{account_id}/configs/{config_id}")
 
+    def issue_handoff(
+        self, account_id: int, audience: str = HANDOFF_AUDIENCE_ANDROID
+    ) -> dict[str, Any]:
+        """Выпустить одноразовый билет входа по аккаунту (`POST /internal/handoff/issue`).
+
+        Нужен для быстрого входа «сайт → приложение» и «приложение → сайт»:
+        сессия уже подтверждена (cookie сайта или Bearer приложения), а билет
+        живёт 120 секунд и погашается один раз. Возвращаем проверенный URL и
+        срок; сырой билет в лог не пишется (`_NoTicketInHttpLogs`).
+        """
+        if audience not in (HANDOFF_AUDIENCE_ANDROID, HANDOFF_AUDIENCE_WEB):
+            raise ValueError("unknown handoff audience")
+        data = self._request(
+            "POST",
+            f"{BOT_PATH}/handoff/issue",
+            json={"account_id": int(account_id), "audience": audience},
+        )
+        url = str(data.get("url") or "")
+        expected = "/a/" if audience == HANDOFF_AUDIENCE_ANDROID else "/h/"
+        if not url.startswith("https://") or expected not in url:
+            raise BotError("invalid_response", "бот вернул некорректную ссылку входа")
+        return {
+            "url": url,
+            "audience": audience,
+            "expires_at": str(data.get("expires_at") or ""),
+        }
+
     def get_balance(self, account_id: int) -> Balance:
         """Накопленный кредит. Отсутствие Telegram — `BotError` с кодом
         `telegram_required`, который вызывающий отличает от нуля."""

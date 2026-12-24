@@ -1779,6 +1779,20 @@ def _telegram_retry(challenge: Challenge, public_code: str, message: str) -> HTM
     )
 
 
+def _same_origin_post(request: Request) -> bool:
+    """POST пришёл с нашего же сайта (Origin/Referer), а не с чужой формы.
+
+    Cookie сессии SameSite=Lax сама не уедет в cross-site POST, но явная
+    проверка источника — второй барьер для выпуска одноразового билета.
+    Запросы без Origin/Referer (старые клиенты, curl) не отсекаем: тогда
+    защита остаётся на SameSite=Lax.
+    """
+    source = request.headers.get("origin") or request.headers.get("referer") or ""
+    if not source:
+        return True
+    return urlsplit(source).netloc == (request.headers.get("host") or "")
+
+
 def _cookie_secure(request: Request) -> bool:
     """Пришёл ли запрос по https — решает флаг `Secure` у cookie.
 
@@ -2633,7 +2647,14 @@ def _add_subscription_routes(
         }
         visitor, is_new = _visitor_of(request)
         _record_event(store, visitor=visitor, step="connect_viewed", account_id=view.account_id)
-        response = HTMLResponse(render_connect(views, tokens=tokens, error=error))
+        response = HTMLResponse(
+            render_connect(
+                views,
+                tokens=tokens,
+                error=error,
+                can_open_app=account.chat_id is not None,
+            )
+        )
         return _set_visitor_cookie(
             response,
             visitor,
@@ -2641,6 +2662,65 @@ def _add_subscription_routes(
             max_age=sessions.ttl,
             secure=_cookie_secure(request),
         )
+
+    @app.post("/connect/open-app")
+    def connect_open_app(request: Request) -> Response:
+        """Быстрый вход «сайт → приложение»: свежий билет в момент нажатия.
+
+        Аккаунт берётся из cookie-сессии, не из формы. Билет живёт 120 секунд,
+        одноразовый, audience=android; если приложения нет, /a даёт страницу-
+        мост с установкой APK. Аккаунту без Telegram (`chat_id IS NULL`) билет
+        не выдаём: приложение всё равно не увидит его профили — честный экран
+        с подсказкой привязать Telegram.
+        """
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return RedirectResponse("/login", status_code=303)
+        if not _same_origin_post(request):
+            return HTMLResponse(
+                render_connect_error("Запрос на вход из приложения отклонён: неверный источник."),
+                status_code=403,
+            )
+        try:
+            account = store.find_by_id(view.account_id)
+        except BotUnreachable:
+            return HTMLResponse(
+                render_connect_error(
+                    "Сервис временно недоступен. Попробуйте ещё раз через минуту."
+                ),
+                status_code=503,
+            )
+        if account is None:
+            sessions.sign_out(request.cookies.get(COOKIE_NAME))
+            return RedirectResponse("/login", status_code=303)
+        if account.chat_id is None:
+            return HTMLResponse(
+                render_connect_error(
+                    "Быстрый вход в приложение доступен после привязки Telegram. "
+                    "Откройте «Способы входа» и привяжите Telegram, "
+                    "затем вернитесь на «Подключение»."
+                ),
+                status_code=409,
+            )
+        try:
+            issued = store.issue_handoff(view.account_id, HANDOFF_AUDIENCE_ANDROID)
+        except BotUnreachable:
+            return HTMLResponse(
+                render_connect_error(
+                    "Не удалось выпустить ссылку входа: сервис временно недоступен. "
+                    "Попробуйте ещё раз."
+                ),
+                status_code=503,
+            )
+        except BotError:
+            return HTMLResponse(
+                render_connect_error("Не удалось выпустить ссылку входа. Попробуйте ещё раз."),
+                status_code=502,
+            )
+        response = RedirectResponse(issued["url"], status_code=303)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
 
     @app.get("/i/{token}", response_class=HTMLResponse)
     def import_bridge(token: str) -> Response:

@@ -194,6 +194,43 @@ def add_api_routes(
         sessions.sign_out(_bearer(request))
         return Response(status_code=204)
 
+    @app.post("/api/v1/auth/handoff/issue")
+    async def handoff_issue(request: Request) -> Response:
+        """Выпустить одноразовый билет из уже авторизованного приложения.
+
+        Нужен для кнопки «Личный кабинет» в Android: приложение с Bearer-сессией
+        просит web-билет, открывает `/h/<ticket>` в браузере и входит на сайт
+        без кода. Аккаунт берётся из сессии, не из тела; TTL 120 секунд,
+        одноразовый, audience проверяется ботом при погашении.
+        """
+        view = _session_of(request, sessions)
+        body = await _json_body(request)
+        audience = str(body.get("audience") or "web").strip()
+        if audience not in ("android", "web"):
+            raise _ApiError(400, "bad_request", "audience должен быть android или web")
+        account = store.find_by_id(view.account_id)
+        if account is None:
+            raise _ApiError(401, "unauthorized", "аккаунт не найден")
+        if getattr(account, "chat_id", None) is None:
+            raise _ApiError(
+                409,
+                "telegram_required",
+                "быстрый вход по билету доступен после привязки Telegram",
+            )
+        try:
+            data = store.issue_handoff(view.account_id, audience)
+        except BotUnreachable as exc:
+            raise _ApiError(503, "bot_unreachable", str(exc), retryable=True) from exc
+        except BotError as exc:
+            raise _bot_failure(exc) from exc
+        return JSONResponse(
+            {
+                "url": data["url"],
+                "audience": data["audience"],
+                "expires_at": data.get("expires_at"),
+            }
+        )
+
     @app.get("/api/v1/me")
     async def me(request: Request) -> Response:
         view = _session_of(request, sessions)

@@ -54,7 +54,7 @@
       <h2 class="devtabs__title">Android</h2>
       <ol class="steps-3">
         <li class="steps-3__item"><span class="steps-3__n">1</span><div class="steps-3__body"><b>Установите приложение.</b> Откройте страницу загрузки и разрешите установку из этого источника.<br><a class="btn btn-g btn-sm" href="{{ android_url }}" target="_blank" rel="noopener">Скачать приложение</a></div></li>
-        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body"><b>Войдите в приложение</b> тем же способом, что и в кабинете, — по почте или через Telegram.</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if can_open_app %}<b>Войдите в приложение по кнопке</b> — код вводить не нужно, вход уже подтверждён вашей сессией на сайте.<form class="connect-app-form" method="post" action="/connect/open-app"><button class="btn btn-p btn-sm" type="submit">📱 Открыть в приложении — вход уже выполнен</button></form><span class="micro">Если приложение ещё не установлено, кнопка откроет страницу с установкой APK; после установки нажмите её ещё раз.</span>{% else %}<b>Войдите в приложение</b> после привязки Telegram в <a href="/account">«Способах входа»</a> — тогда появится кнопка входа без кода. Пока можно установить приложение и войти в нём по почте.{% endif %}</div></li>
         <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body"><b>Нажмите «Подключить».</b> Сервер и профиль уже внутри.</div></li>
       </ol>
       <p class="connect-alt">Или установите <a href="{{ play_url }}" target="_blank" rel="noopener">OpenVPN Connect</a> и импортируйте .ovpn вручную.</p>

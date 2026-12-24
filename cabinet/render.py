@@ -2230,6 +2230,7 @@ def render_connect(
     *,
     tokens: dict[str, str] | None = None,
     error: str | None = None,
+    can_open_app: bool = False,
 ) -> str:
     """Экран «Подключить VPN»: активный профиль, устройство, 3 шага.
 
@@ -2255,6 +2256,7 @@ def render_connect(
         active_items=items,
         qr_svg=qr_svg,
         error=error,
+        can_open_app=can_open_app,
         support_url=SITE_SUPPORT_URL,
         android_url=SITE_ANDROID_URL,
         app_store_url="https://apps.apple.com/ru/app/openvpn-connect/id590379981",
