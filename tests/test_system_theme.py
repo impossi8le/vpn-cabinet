@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from cabinet import render, theme
 from cabinet.app import build_app
+from cabinet.bot_client import Referral
 from tests.fakes import FakeApi
 
 NOW = datetime(2026, 12, 24, 12, 0, tzinfo=UTC)
@@ -62,3 +63,17 @@ def test_routes_overview_uses_mobile_cards_and_editor_form_is_mobile_friendly():
     assert "routes-actions" in editor
     assert "Применить ко всем профилям" in editor
     assert "routes-profile-label" in editor
+
+
+def test_subscriptions_referral_card_has_share_and_promo_bot_links():
+    html = render.render_subscriptions(
+        [],
+        referral=Referral(referral_code="ABC123", invited_count=2, rub_earned=100),
+    )
+    assert "📤 Пригласить друга" in html
+    assert (
+        "https://t.me/share/url?url=https%3A%2F%2Ft.me%2Ffree1vpnbot%3Fstart%3Dref_ABC123"
+        in html
+    )
+    assert 'href="https://t.me/free1vpnbot?start=bonus"' in html
+    assert "🏷 Ввести промокод в боте" in html

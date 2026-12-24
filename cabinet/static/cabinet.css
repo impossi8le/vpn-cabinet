@@ -602,6 +602,8 @@ p + .btn { margin-top: 12px; }
 .routes-results { margin: 12px 0; }
 .routes-download-all { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .routes-download-all .btn { width: 100%; margin-top: 0; }
+.money-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.money-actions .btn { width: 100%; margin-top: 0; height: 44px; font-size: 14px; }
 
 @media (max-width: 520px) {
   .routes-actions { margin: 14px 0 10px; }

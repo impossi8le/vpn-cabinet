@@ -107,6 +107,12 @@
       <dd>{{ referral_earned }}</dd>
     </div>
   </dl>
+  {% if referral_share_url %}
+  <div class="money-actions">
+    <a class="btn btn-g btn-sm" href="{{ referral_share_url }}" target="_blank" rel="noopener">📤 Пригласить друга</a>
+    <a class="btn btn-g btn-sm" href="https://t.me/free1vpnbot?start=bonus" target="_blank" rel="noopener">🏷 Ввести промокод в боте</a>
+  </div>
+  {% endif %}
   {%- endif %}
 </div>
 {% endif %}

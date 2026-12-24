@@ -741,6 +741,20 @@ def render_subscriptions(
     отделяет это состояние от честного нуля текстом, а не значением.
     """
     template = _ENV.get_template("subscriptions.html")
+    money_context = _money_context(
+        balance=balance,
+        referral=referral,
+        telegram_required=telegram_required,
+    )
+    referral_code = money_context.get("referral_code")
+    referral_share_url = ""
+    if referral_code:
+        invite_url = f"https://t.me/free1vpnbot?start=ref_{referral_code}"
+        share_text = "Попробуй этот VPN — по моей ссылке скидка 10% на первый месяц"
+        referral_share_url = (
+            "https://t.me/share/url?url=" + quote(invite_url, safe="")
+            + "&text=" + quote(share_text, safe="")
+        )
     return template.render(
         **_base_context(),
         error=error,
@@ -753,11 +767,8 @@ def render_subscriptions(
             config_error_id=config_error_id,
             sort=sort,
         ),
-        **_money_context(
-            balance=balance,
-            referral=referral,
-            telegram_required=telegram_required,
-        ),
+        **money_context,
+        referral_share_url=referral_share_url,
     )
 
 
