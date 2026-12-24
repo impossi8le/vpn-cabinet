@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>{% block title %}{{ title }}{% endblock %}</title>
+<script src="{{ theme_js_url }}"></script>
 <meta name="description" content="{% block description %}{{ description }}{% endblock %}">
 <link rel="canonical" href="{{ canonical }}">
 <meta name="yandex-verification" content="049d428df27e267a">
@@ -26,11 +27,21 @@
 {%- endfor %}
 }
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
   {%- for name, value in light_css_vars.items() %}
     {{ name }}: {{ value }};
   {%- endfor %}
+    color-scheme: light;
   }
+}
+:root[data-theme="light"] {
+{%- for name, value in light_css_vars.items() %}
+  {{ name }}: {{ value }};
+{%- endfor %}
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 </style>
 <link rel="stylesheet" href="{{ site_css_url }}">
@@ -53,6 +64,14 @@
       <a href="/about">О сервисе</a>
     </nav>
     <div class="site-actions">
+      <label class="theme-pick theme-pick--header">
+        <span class="theme-pick__label">Тема</span>
+        <select class="theme-select" data-theme-select aria-label="Тема оформления">
+          <option value="system">Система</option>
+          <option value="light">Светлая</option>
+          <option value="dark">Тёмная</option>
+        </select>
+      </label>
       <a class="btn btn-ghost btn-sm" href="/login">Войти</a>
       <a class="btn btn-primary btn-sm" href="{{ bot_url }}" rel="noopener">Попробовать</a>
     </div>
@@ -66,6 +85,14 @@
         <a href="/faq">Вопросы</a>
         <a href="/about">О сервисе</a>
         <a href="/login">Войти в кабинет</a>
+        <label class="theme-pick theme-pick--menu">
+          <span class="theme-pick__label">Тема</span>
+          <select class="theme-select" data-theme-select aria-label="Тема оформления">
+            <option value="system">Система</option>
+            <option value="light">Светлая</option>
+            <option value="dark">Тёмная</option>
+          </select>
+        </label>
         <a class="mobile-nav__cta" href="{{ bot_url }}" rel="noopener">Попробовать 7 дней</a>
       </nav>
     </details>

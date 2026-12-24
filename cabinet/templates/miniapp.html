@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
   <title>Вход в кабинет — utilio.cc</title>
+  <script src="/static/theme.js?v=20261224b"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -16,12 +17,19 @@
       --accent: #39d98a; --on-accent: #06130d; --logo: #7d8ba1;
     }
     @media (prefers-color-scheme: light) {
-      :root {
+      :root:not([data-theme="dark"]) {
         --bg: #f4f6fa; --card: #ffffff; --text: #0f172a; --muted: #526176;
         --line: #dde4ee; --soft: #eef2f7; --accent: #0e7a54; --on-accent: #ffffff;
         --logo: #526176;
       }
     }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f6fa; --card: #ffffff; --text: #0f172a; --muted: #526176;
+      --line: #dde4ee; --soft: #eef2f7; --accent: #0e7a54; --on-accent: #ffffff;
+      --logo: #526176;
+    }
+    :root[data-theme="dark"] { color-scheme: dark; }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;

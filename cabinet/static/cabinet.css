@@ -28,6 +28,16 @@ body {
 
 .page { width: 100%; max-width: 420px; }
 
+.theme-row { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.theme-pick { display: inline-flex; align-items: center; gap: 8px; }
+.theme-pick__label { color: var(--ash); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+.theme-select {
+  min-height: 30px; padding: 4px 8px; border: 1px solid var(--hairline);
+  border-radius: 8px; background: var(--carbon); color: var(--bone);
+  font: inherit; font-size: 12.5px; line-height: 1.2; cursor: pointer;
+}
+.theme-select:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; }
+
 /* Шапка: «‹ Назад» слева, заголовок по центру, пустая правая колонка —
    чтобы заголовок не уезжал от «Назад» на разных экранах (как в клиенте). */
 .nav {

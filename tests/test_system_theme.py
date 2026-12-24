@@ -32,9 +32,17 @@ def test_pages_advertise_system_light_and_dark_and_include_light_palette():
         assert "prefers-color-scheme: light" in html
         assert theme.LIGHT_COLORS.void in html
         assert theme.LIGHT_COLORS.bone in html
+        assert '[data-theme="light"]' in html
+        assert 'data-theme-select' in html
+        assert "/static/theme.js?v=" in html
+        assert '<option value="system">Система</option>' in html
+        assert '<option value="light">Светлая</option>' in html
+        assert '<option value="dark">Тёмная</option>' in html
     mini_page = client.get("/miniapp").text
     assert "prefers-color-scheme: light" in mini_page
     assert theme.LIGHT_COLORS.void.lower() in mini_page.lower()
+    assert "/static/theme.js?v=" in mini_page
+    assert '[data-theme="light"]' in mini_page
     mini = render.render_miniapp()
     assert 'media="(prefers-color-scheme: light)"' in mini
     assert "--card: #ffffff" in mini
