@@ -206,6 +206,7 @@ def _base_context() -> dict[str, object]:
         "colors": theme.COLORS,
         "radii": theme.RADII,
         "css_vars": theme.css_variables(),
+        "light_css_vars": theme.light_css_variables(),
         "css_url": CSS_URL,
         "privacy_url": PRIVACY_URL,
         "terms_url": TERMS_URL,

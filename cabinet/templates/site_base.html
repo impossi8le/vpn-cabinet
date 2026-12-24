@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>{% block title %}{{ title }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ description }}{% endblock %}">
 <link rel="canonical" href="{{ canonical }}">
@@ -20,9 +20,17 @@
 <link rel="icon" type="image/svg+xml" href="{{ favicon_url }}">
 <style>
 :root {
+  color-scheme: light dark;
 {%- for name, value in css_vars.items() %}
   {{ name }}: {{ value }};
 {%- endfor %}
+}
+@media (prefers-color-scheme: light) {
+  :root {
+  {%- for name, value in light_css_vars.items() %}
+    {{ name }}: {{ value }};
+  {%- endfor %}
+  }
 }
 </style>
 <link rel="stylesheet" href="{{ site_css_url }}">

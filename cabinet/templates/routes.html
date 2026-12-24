@@ -24,9 +24,11 @@
   <p class="group-t">Активные профили</p>
   <ul class="connect-list">
     {%- for profile in active_profiles %}
-    <li>
-      <span>{{ profile.name }}</span>
-      <span class="routes-profile-meta">{% if profile.end_date %}до {{ profile.end_date }}{% else %}срок не указан{% endif %}</span>
+    <li class="routes-profile-row">
+      <div class="routes-profile-head">
+        <span class="routes-profile-name">{{ profile.name }}</span>
+        <span class="routes-profile-meta">{% if profile.end_date %}до {{ profile.end_date }}{% else %}срок не указан{% endif %}</span>
+      </div>
       <a class="btn btn-p btn-sm" href="/routes/edit?profile={{ profile.id|urlencode }}">✏️ Редактировать маршруты</a>
     </li>
     {%- endfor %}

@@ -4,39 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0a0c10">
+  <meta name="theme-color" content="#0a0c10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
   <title>Вход в кабинет — utilio.cc</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { color-scheme: dark; }
+    :root {
+      color-scheme: light dark;
+      --bg: #0a0c10; --card: #141922; --text: #e8ecf2; --muted: #aeb9c9;
+      --line: rgba(255,255,255,.08); --soft: rgba(255,255,255,.08);
+      --accent: #39d98a; --on-accent: #06130d; --logo: #7d8ba1;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fa; --card: #ffffff; --text: #0f172a; --muted: #526176;
+        --line: #dde4ee; --soft: #eef2f7; --accent: #0e7a54; --on-accent: #ffffff;
+        --logo: #526176;
+      }
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      padding: 24px 18px; background: #0a0c10; color: #e8ecf2;
+      padding: 24px 18px; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .card {
-      width: 100%; max-width: 420px; background: #141922; border: 1px solid rgba(255,255,255,.08);
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line);
       border-radius: 22px; padding: 28px 24px; text-align: center;
       box-shadow: 0 18px 50px rgba(0,0,0,.35);
     }
-    .logo { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #7d8ba1; margin-bottom: 14px; }
+    .logo { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--logo); margin-bottom: 14px; }
     h1 { font-size: 23px; line-height: 1.2; margin: 0 0 10px; }
     .spinner {
       width: 34px; height: 34px; margin: 22px auto 14px; border-radius: 50%;
-      border: 3px solid rgba(255,255,255,.12); border-top-color: #39d98a;
+      border: 3px solid var(--soft); border-top-color: var(--accent);
       animation: spin .8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .status { margin: 0; color: #aeb9c9; font-size: 15px; line-height: 1.5; }
+    .status { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
     .actions { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; min-height: 46px;
       padding: 10px 16px; border-radius: 12px; border: 0; cursor: pointer;
       font-size: 15px; font-weight: 600; text-decoration: none;
-      background: #39d98a; color: #06130d;
+      background: var(--accent); color: var(--on-accent);
     }
-    .btn.secondary { background: rgba(255,255,255,.08); color: #e8ecf2; }
+    .btn.secondary { background: var(--soft); color: var(--text); }
     [hidden] { display: none !important; }
   </style>
 </head>

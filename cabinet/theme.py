@@ -20,6 +20,7 @@ from enum import StrEnum
 
 __all__ = [
     "CONFIRMED_PROTECTION",
+    "LIGHT_COLORS",
     "RADII",
     "REASON_TONES",
     "TONES",
@@ -27,6 +28,7 @@ __all__ = [
     "VpnColors",
     "VpnRadii",
     "css_variables",
+    "light_css_variables",
     "tone_for",
 ]
 
@@ -78,6 +80,39 @@ class VpnRadii:
 
 
 COLORS = VpnColors()
+
+
+@dataclass(frozen=True)
+class LightVpnColors:
+    """Светлая палитра для системной темы (`prefers-color-scheme: light`).
+
+    Те же смыслы и имена токенов, что и у тёмной: меняются только значения.
+    Контраст текста и ссылок проверен на белом фоне; акцент `ice` темнее,
+    чтобы читаться мелким текстом на светлой карточке. `bone`/`void`
+    инвертированы относительно кнопки .btn-p, поэтому главная кнопка остаётся
+    тёмной с белым текстом, а не исчезает на светлом фоне.
+    """
+
+    void: str = "#F4F6FA"
+    carbon: str = "#FFFFFF"
+    obsidian: str = "#EEF2F7"
+
+    hairline: str = "#DDE4EE"
+    smoke: str = "#CBD5E1"
+    edge: str = "#7F8FA6"
+
+    ash: str = "#64748B"
+    text_secondary: str = "#526176"
+    mist: str = "#334155"
+    bone: str = "#0F172A"
+
+    ice: str = "#1D5BB5"
+    green: str = "#0E7A54"
+    amber: str = "#9A5B00"
+    red: str = "#C0362C"
+
+
+LIGHT_COLORS = LightVpnColors()
 RADII = VpnRadii()
 
 
@@ -137,6 +172,28 @@ def tone_for(reason: str) -> Tone:
     return REASON_TONES.get(reason, Tone.NEUTRAL)
 
 
+def _variables(colors) -> dict[str, str]:
+    return {
+        "--void": colors.void,
+        "--carbon": colors.carbon,
+        "--obsidian": colors.obsidian,
+        "--hairline": colors.hairline,
+        "--smoke": colors.smoke,
+        "--edge": colors.edge,
+        "--ash": colors.ash,
+        "--text-secondary": colors.text_secondary,
+        "--mist": colors.mist,
+        "--bone": colors.bone,
+        "--ice": colors.ice,
+        "--green": colors.green,
+        "--amber": colors.amber,
+        "--red": colors.red,
+        "--radius-card": f"{RADII.card}px",
+        "--radius-button": f"{RADII.button}px",
+        "--radius-small": f"{RADII.small}px",
+    }
+
+
 def css_variables() -> dict[str, str]:
     """Пары «CSS-переменная — значение» для шаблона.
 
@@ -144,22 +201,9 @@ def css_variables() -> dict[str, str]:
     разошлась бы с палитрой молча, и «прибрать цвет» на экране стало бы правкой
     в двух местах с гарантией, что одно забудут.
     """
-    return {
-        "--void": COLORS.void,
-        "--carbon": COLORS.carbon,
-        "--obsidian": COLORS.obsidian,
-        "--hairline": COLORS.hairline,
-        "--smoke": COLORS.smoke,
-        "--edge": COLORS.edge,
-        "--ash": COLORS.ash,
-        "--text-secondary": COLORS.text_secondary,
-        "--mist": COLORS.mist,
-        "--bone": COLORS.bone,
-        "--ice": COLORS.ice,
-        "--green": COLORS.green,
-        "--amber": COLORS.amber,
-        "--red": COLORS.red,
-        "--radius-card": f"{RADII.card}px",
-        "--radius-button": f"{RADII.button}px",
-        "--radius-small": f"{RADII.small}px",
-    }
+    return _variables(COLORS)
+
+
+def light_css_variables() -> dict[str, str]:
+    """Пары CSS-переменных для светлой системной темы."""
+    return _variables(LIGHT_COLORS)

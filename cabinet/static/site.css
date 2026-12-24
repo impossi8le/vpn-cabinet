@@ -247,3 +247,29 @@ code { font-family: "JetBrains Mono", Consolas, ui-monospace, monospace; font-si
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Системная светлая тема: те же токены-переменные переключаются в site_base,
+   здесь — только фоны/тени, которые были зашиты под тёмный градиент. */
+.brand__mark path:first-child { stroke: var(--ice); }
+.brand__mark path:last-child { stroke: var(--bone); }
+@media (prefers-color-scheme: light) {
+  body {
+    background:
+      radial-gradient(1000px 520px at 78% -8%, rgba(29, 91, 181, 0.10), transparent 62%),
+      radial-gradient(900px 500px at -12% 22%, rgba(29, 91, 181, 0.05), transparent 60%),
+      var(--void);
+  }
+  .site-header { background: rgba(255, 255, 255, 0.88); border-bottom-color: var(--hairline); }
+  .mobile-nav__panel { box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12); }
+  .btn-primary:hover { background: #1e293b; }
+  .btn-ghost:hover { background: rgba(15, 23, 42, 0.04); }
+  .route-card { background: linear-gradient(180deg, #ffffff, var(--obsidian)); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10); }
+  .route-card::before { background: radial-gradient(420px 190px at 100% 0%, rgba(29, 91, 181, 0.10), transparent 65%); }
+  .route { background: var(--void); }
+  .route-card__stamp { border-color: rgba(29, 91, 181, 0.35); background: rgba(29, 91, 181, 0.08); }
+  .steps__item { background: var(--carbon); }
+  .price-card--featured { border-color: rgba(29, 91, 181, 0.45); background: linear-gradient(180deg, rgba(29, 91, 181, 0.08), var(--carbon) 65%); }
+  .price-card__badge { border-color: rgba(29, 91, 181, 0.35); }
+  .cta-band { background: radial-gradient(620px 200px at 100% 0%, rgba(29, 91, 181, 0.10), transparent 70%), var(--carbon); }
+  .callout { background: rgba(29, 91, 181, 0.05); }
+}

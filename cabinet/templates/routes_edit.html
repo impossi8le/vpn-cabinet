@@ -14,6 +14,7 @@
 <div class="card routes-error" role="alert"><p>{{ error }}</p></div>
 {% endif %}
 
+<p class="routes-hint routes-profile-label">Профиль</p>
 <div class="routes-profile-tabs" aria-label="Выбор профиля">
   {% for p in profiles %}
   <a class="routes-profile-tab{% if p.selected %} is-active{% endif %}" href="/routes/edit?profile={{ p.id|urlencode }}">{{ p.name }}</a>
@@ -38,7 +39,7 @@
 
   <div class="card">
     <label class="group-t" for="add">Добавить в обход VPN</label>
-    <textarea id="add" name="add" rows="3" maxlength="4000" placeholder="vk.com, ozon.ru, 8.8.8.8, 10.10.0.0/16">{{ add_text }}</textarea>
+    <textarea id="add" name="add" rows="3" maxlength="4000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vk.com, ozon.ru, 8.8.8.8, 10.10.0.0/16">{{ add_text }}</textarea>
     <p class="routes-hint">Домены и ссылки (например, <span class="mono">https://www.ozon.ru/</span>), отдельные IP и подсети CIDR. Несколько целей — через строку, пробел или запятую. Для подсетей доступна маска не шире /8.</p>
   </div>
 
@@ -59,7 +60,7 @@
     <p class="routes-hint">В этом профиле пока нет отдельных маршрутов — весь трафик идёт через VPN.</p>
     {% endif %}
     <label for="remove_text">Убрать вручную (если не отмечали выше)</label>
-    <textarea id="remove_text" name="remove_text" rows="2" maxlength="4000" placeholder="vk.com, 10.10.0.0/16">{{ remove_text }}</textarea>
+    <textarea id="remove_text" name="remove_text" rows="2" maxlength="4000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vk.com, 10.10.0.0/16">{{ remove_text }}</textarea>
     <p class="routes-hint">Удаление домена убирает все его подсети из обхода. Сертификат и ключи не меняются.</p>
   </div>
 
