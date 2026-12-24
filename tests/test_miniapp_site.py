@@ -145,3 +145,15 @@ def test_miniapp_session_check_reports_cookie_state():
     signed = client.get("/miniapp/session")
     assert signed.status_code == 200 and signed.json() == {"ok": True}
     assert signed.headers.get("cache-control") == "no-store"
+
+
+def test_account_back_link_returns_to_cabinet_not_landing():
+    """Внутри Mini App «Назад» с /account не должен уводить на лендинг /"."""
+    _api, app, account, _calls = _setup()
+    client = TestClient(app, raise_server_exceptions=False)
+    client.cookies.set(COOKIE_NAME, app.state.sessions.sign_in(account.id).token)
+
+    html = client.get("/account").text
+
+    assert 'class="back" href="/subscriptions"' in html
+    assert 'class="back" href="/"' not in html
