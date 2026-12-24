@@ -130,8 +130,8 @@ STATIC_DIR = Path(__file__).parent / "static"
 # каждый экран разошлись бы, и правка «прибрать цвет» стала бы правкой в
 # нескольких местах.
 CSS_FILE = STATIC_DIR / "cabinet.css"
-CSS_URL = "/static/cabinet.css?v=20261224b"
-THEME_JS_URL = "/static/theme.js?v=20261224b"
+CSS_URL = "/static/cabinet.css?v=20261224c"
+THEME_JS_URL = "/static/theme.js?v=20261224c"
 
 # Адрес политики и условий. Ведёт наружу; в шаблоне он обязан быть, потому что
 # ссылки на документы стоят до кнопки входа — обещание, что вход не прячет
@@ -1989,7 +1989,7 @@ def render_region(
 # ---------------------------------------------------------------------------
 
 SITE_ORIGIN = "https://utilio.cc"
-SITE_CSS_URL = "/static/site.css?v=20261224b"
+SITE_CSS_URL = "/static/site.css?v=20261224c"
 SITE_FAVICON_URL = "/static/favicon.svg"
 SITE_BOT_URL = "https://t.me/free1vpnbot"
 SITE_SUPPORT_URL = "https://t.me/FreeVPNHelp_bot"
