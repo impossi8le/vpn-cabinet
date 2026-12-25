@@ -115,7 +115,7 @@
         {%- if row.usable %}
         <div class="sub-actions">
           <a class="btn btn-p btn-sm" href="{{ row.connect_url }}">⚡ Быстро подключиться</a>
-          <a class="btn btn-g btn-sm" href="{{ row.download_url }}">⬇️ Скачать .ovpn</a>
+          <a class="btn btn-g btn-sm" href="{{ row.download_url }}" download="{{ row.id }}.ovpn">⬇️ Скачать .ovpn</a>
           <a class="btn btn-g btn-sm" href="{{ row.routes_url }}">🧩 Настроить маршруты</a>
         </div>
         {%- endif %}

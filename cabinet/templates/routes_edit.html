@@ -26,7 +26,7 @@
   <p class="routes-hint">Изменения применятся только к этому профилю и попадут в его новый файл .ovpn.</p>
   <div class="routes-selected-actions">
     <a class="btn btn-g btn-sm" href="/connect?profile={{ selected.id|urlencode }}">⚡ Быстро подключиться</a>
-    <a class="btn btn-g btn-sm" href="/subscriptions/{{ selected.id|urlencode }}/config">⬇️ Скачать .ovpn</a>
+    <a class="btn btn-g btn-sm" href="/subscriptions/{{ selected.id|urlencode }}/config" download="{{ selected.id }}.ovpn">⬇️ Скачать .ovpn</a>
   </div>
 </div>
 

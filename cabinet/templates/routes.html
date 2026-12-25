@@ -32,7 +32,7 @@
       </div>
       <div class="routes-profile-actions">
         <a class="btn btn-p btn-sm" href="{{ profile.connect_url }}">⚡ Быстро подключиться</a>
-        <a class="btn btn-g btn-sm" href="{{ profile.download_url }}">⬇️ Скачать .ovpn</a>
+        <a class="btn btn-g btn-sm" href="{{ profile.download_url }}" download="{{ profile.id }}.ovpn">⬇️ Скачать .ovpn</a>
         <a class="btn btn-g btn-sm" href="{{ profile.edit_url }}">🧩 Настроить маршруты</a>
       </div>
     </li>

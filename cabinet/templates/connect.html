@@ -30,9 +30,9 @@
     <span class="money-v">{{ primary.name }}</span>
   </div>
   <p class="money-note">Действует до {{ primary.end_date }}{% if primary.days_left %} · ещё {{ primary.days_left }}{% endif %}</p>
-  <a class="btn btn-p" href="{{ primary.import_uri }}">Открыть в OpenVPN Connect</a>
-  <a class="btn btn-g" href="{{ primary.download_url }}">Скачать .ovpn</a>
-  <p class="micro">Кнопка сработает, если OpenVPN Connect уже установлен. Если нет — установите его по ссылке в шаге 1.</p>
+  <a class="btn btn-p" id="connect-deeplink" href="{{ primary.import_uri }}">Открыть в OpenVPN Connect</a>
+  <a class="btn btn-g" id="connect-download" href="{{ primary.download_url }}" download="{{ primary.id }}.ovpn">⬇️ Скачать .ovpn</a>
+  <p class="micro" id="connect-hint">На телефоне кнопка откроет OpenVPN Connect и сама импортирует профиль. Если приложение не установлено — установите его по ссылке в шаге 1.</p>
 </div>
 {% else %}
 <div class="card empty connect-empty">
@@ -46,7 +46,7 @@
 <div class="card routes-entry-card">
   <p class="group-t">Настройка маршрутов{% if primary %} профиля «{{ primary.name }}»{% endif %}</p>
   <p class="routes-note">Маршруты привязаны к профилю. Здесь настраиваются сайты, которые идут через VPN, а какие — напрямую: банки, Госуслуги, локальные сервисы.</p>
-  <a class="btn btn-g" href="{% if primary %}/routes/edit?profile={{ primary.id|urlencode }}{% else %}/routes{% endif %}">🧩 Настроить маршруты{% if primary %} этого профиля{% endif %}</a>
+  <a class="btn btn-g routes-cta" href="{% if primary %}/routes/edit?profile={{ primary.id|urlencode }}{% else %}/routes{% endif %}">🧩 Настроить маршруты</a>
 </div>
 
 <div class="devtabs">
@@ -75,7 +75,7 @@
       <h2 class="devtabs__title">iPhone и iPad</h2>
       <ol class="steps-3">
         <li class="steps-3__item"><span class="steps-3__n">1</span><div class="steps-3__body">Установите <a href="{{ app_store_url }}" target="_blank" rel="noopener">OpenVPN Connect</a> из App Store.</div></li>
-        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите <a href="{{ primary.import_uri }}">«Открыть в OpenVPN Connect»</a> — профиль импортируется.{% else %}Оформите подписку — и нажмите «Открыть в OpenVPN Connect» вверху.{% endif %}</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите «⬇️ Скачать .ovpn» выше и откройте файл в OpenVPN Connect: <b>Import Profile → File</b>.{% else %}Оформите подписку — и скачайте .ovpn выше.{% endif %}</div></li>
         <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body">Вернитесь в OpenVPN Connect и нажмите «Подключиться».</div></li>
       </ol>
       <p class="connect-alt">Если кнопка не сработала: скачайте .ovpn, откройте файл и выберите «Поделиться» → OpenVPN → «Добавить».</p>
@@ -88,14 +88,14 @@
         <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите <a href="{{ primary.import_uri }}">«Открыть в OpenVPN Connect»</a> — профиль импортируется.{% else %}Оформите подписку — и нажмите «Открыть в OpenVPN Connect» вверху.{% endif %}</div></li>
         <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body">В OpenVPN Connect нажмите <b>Connect</b>.</div></li>
       </ol>
-      <p class="connect-alt">Если кнопка не сработала: скачайте .ovpn и откройте его в OpenVPN Connect через <b>Import Profile / File</b>. <a href="{{ windows_gif_url }}" target="_blank" rel="noopener">GIF-инструкция</a>.</p>
+      <p class="connect-alt">Файл сохранится в «Загрузки». Откройте его в OpenVPN Connect через <b>Import Profile → File</b>. <a href="{{ windows_gif_url }}" target="_blank" rel="noopener">GIF-инструкция</a>.</p>
     </section>
 
     <section class="devtabs__panel devtabs__panel--macos" aria-label="macOS">
       <h2 class="devtabs__title">macOS</h2>
       <ol class="steps-3">
         <li class="steps-3__item"><span class="steps-3__n">1</span><div class="steps-3__body">Установите <a href="{{ tunnelblick_url }}" target="_blank" rel="noopener">Tunnelblick</a> или <a href="{{ openvpn_client_url }}" target="_blank" rel="noopener">OpenVPN Connect</a>.</div></li>
-        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите <a href="{{ primary.import_uri }}">«Открыть в OpenVPN Connect»</a> или скачайте .ovpn и откройте файл.{% else %}Оформите подписку — и нажмите «Открыть в OpenVPN Connect» вверху.{% endif %}</div></li>
+        <li class="steps-3__item"><span class="steps-3__n">2</span><div class="steps-3__body">{% if primary %}Нажмите «⬇️ Скачать .ovpn» выше и откройте файл в Tunnelblick или OpenVPN Connect (<b>Import Profile → File</b>).{% else %}Оформите подписку — и скачайте .ovpn выше.{% endif %}</div></li>
         <li class="steps-3__item"><span class="steps-3__n">3</span><div class="steps-3__body">Подключитесь в приложении или через значок Tunnelblick в строке меню.</div></li>
       </ol>
     </section>
@@ -115,6 +115,17 @@
 <script>
 (function () {
   var ua = navigator.userAgent || "";
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+  // openvpn://import-profile поддерживается мобильными OpenVPN Connect, но не
+  // Windows/macOS. На компьютере основной действие — скачать .ovpn.
+  if (!isMobile) {
+    var openBtn = document.getElementById("connect-deeplink");
+    if (openBtn) openBtn.remove();
+    var dlBtn = document.getElementById("connect-download");
+    if (dlBtn) { dlBtn.classList.remove("btn-g"); dlBtn.classList.add("btn-p"); }
+    var hint = document.getElementById("connect-hint");
+    if (hint) hint.textContent = "Файл .ovpn сохранится в «Загрузки». Откройте его в OpenVPN Connect через Import Profile → File.";
+  }
   var id = /iPhone|iPad|iPod/i.test(ua) ? "devtab-ios" :
            /Android/i.test(ua) ? "devtab-android" :
            /Windows/i.test(ua) ? "devtab-windows" :
