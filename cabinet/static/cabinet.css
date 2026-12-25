@@ -273,6 +273,8 @@ p + .btn { margin-top: 12px; }
    карточки слипалась бы с подписью выше. */
 .sub-card { margin-bottom: 12px; }
 .sub-card .btn { margin-top: 14px; text-decoration: none; }
+.sub-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.sub-actions .btn { width: 100%; margin-top: 0; min-height: 46px; text-align: center; }
 
 /* Второстепенное действие под кнопками — заметная кнопка, но не главная.
    Раньше здесь стояла тихая ссылка, и её не находили: о смене региона
@@ -571,6 +573,21 @@ p + .btn { margin-top: 12px; }
 .routes-profile-meta { color: var(--ash); font-size: 12.5px; text-align: right; }
 .routes-profile-row .btn { width: 100%; margin-top: 0; }
 .routes-editor-card, .routes-help-card { margin-bottom: 12px; }
+.routes-binding-note { margin: 0 0 16px; color: var(--mist); font-size: 13.5px; line-height: 1.55; }
+.routes-profile-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 2px; }
+.routes-profile-actions .btn { width: 100%; margin-top: 0; }
+.routes-selected-card { margin: 0 0 12px; padding: 12px 14px; }
+.routes-selected-line { margin-bottom: 6px; font-size: 14px; color: var(--bone); }
+.routes-selected-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.routes-selected-actions .btn { width: 100%; margin-top: 0; }
+.connect-profiles-card { margin-bottom: 12px; }
+.connect-profiles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.connect-profile {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 13px;
+  border: 1px solid var(--hairline); border-radius: 999px; background: var(--carbon);
+  color: var(--text-secondary); text-decoration: none; font-size: 13px;
+}
+.connect-profile.is-active { background: var(--ice); border-color: transparent; color: var(--void); font-weight: 600; }
 .routes-note { color: var(--text-secondary); font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
 .routes-telegram-note { margin: 10px 0 0; color: var(--ash); font-size: 12px; line-height: 1.55; }
 .routes-help-card .group-t { margin-bottom: 8px; }

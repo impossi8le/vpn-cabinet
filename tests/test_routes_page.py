@@ -91,14 +91,14 @@ def test_routes_empty_state_offers_trial_and_connect() -> None:
     assert EDITOR_URL not in html
 
 
-def test_subscriptions_links_to_routes_in_actions_and_active_card() -> None:
-    """Вход в настройку маршрутов виден и в верхних действиях, и на карточке профиля."""
+def test_subscriptions_links_to_routes_bound_to_active_profile() -> None:
+    """Маршруты открываются с id профиля: видно, к какому подключению они относятся."""
     html = _client().get("/subscriptions").text
 
-    assert 'href="/routes"' in html
+    assert 'href="/routes/edit?profile=1"' in html
     assert "🧩 Настроить маршруты" in html
-    # Один вход — в верхней карточке действий, второй — на карточке активной подписки.
-    assert html.count('href="/routes"') >= 2
+    assert 'href="/connect?profile=1"' in html
+    assert 'href="/subscriptions/1/config"' in html
 
 
 @pytest.mark.parametrize("active", [True, False])
@@ -106,7 +106,10 @@ def test_connect_has_routes_card_in_both_states(active: bool) -> None:
     """Карточка маршрутов не зависит от наличия активного профиля на /connect."""
     html = _client(active=active).get("/connect").text
 
-    assert 'href="/routes"' in html
+    if active:
+        assert 'href="/routes/edit?profile=1"' in html
+    else:
+        assert 'href="/routes"' in html
     assert "🧩 Настроить маршруты" in html
     assert "банки, Госуслуги, локальные сервисы" in html
 
@@ -124,6 +127,48 @@ def test_how_to_has_routes_section_and_link() -> None:
     assert 'href="/routes"' in html
     assert "через VPN" in html and "напрямую" in html
     assert "банки" in html and "Госуслуги" in html
+
+
+def test_connect_selects_requested_profile_and_binds_routes_to_it() -> None:
+    api = FakeApi()
+    account = api.create_account(mail=MAIL, mail_verified_at=NOW)
+    ids = []
+    for name, days in (("Первый", 10), ("Второй", 40)):
+        config = api.add_config(account.id, body=f"# {name}\n")
+        sub = api.add_subscription(
+            account.id,
+            name=name,
+            status="active",
+            expires_at=NOW + timedelta(days=days),
+            config_id=config.id,
+        )
+        ids.append(sub.id)
+    app = build_app(store=api, now=lambda: NOW)
+    client = TestClient(app, raise_server_exceptions=False)
+    client.cookies.set(COOKIE_NAME, app.state.sessions.sign_in(account.id).token)
+
+    html = client.get(f"/connect?profile={ids[1]}").text
+    assert 'href="/connect?profile=' + str(ids[0]) + '"' in html
+    assert html.count('is-active') >= 1
+    assert f'href="/routes/edit?profile={ids[1]}"' in html
+    assert f'href="/subscriptions/{ids[1]}/config"' in html
+    assert f'href="/routes/edit?profile={ids[0]}"' not in html
+
+
+def test_connect_unknown_profile_falls_back_to_default_active() -> None:
+    api = FakeApi()
+    account = api.create_account(mail=MAIL, mail_verified_at=NOW)
+    for name, days in (("Первый", 10), ("Второй", 40)):
+        config = api.add_config(account.id, body=f"# {name}\n")
+        api.add_subscription(
+            account.id, name=name, status="active",
+            expires_at=NOW + timedelta(days=days), config_id=config.id,
+        )
+    app = build_app(store=api, now=lambda: NOW)
+    client = TestClient(app, raise_server_exceptions=False)
+    client.cookies.set(COOKIE_NAME, app.state.sessions.sign_in(account.id).token)
+    html = client.get("/connect?profile=missing").text
+    assert "Первый" in html and "Первый" in html.split('class="money-v"', 1)[1]
 
 
 def test_robots_disallows_routes() -> None:

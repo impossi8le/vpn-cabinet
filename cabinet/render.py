@@ -130,7 +130,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 # каждый экран разошлись бы, и правка «прибрать цвет» стала бы правкой в
 # нескольких местах.
 CSS_FILE = STATIC_DIR / "cabinet.css"
-CSS_URL = "/static/cabinet.css?v=20261224c"
+CSS_URL = "/static/cabinet.css?v=20261225a"
 THEME_JS_URL = "/static/theme.js?v=20261224c"
 
 # Адрес политики и условий. Ведёт наружу; в шаблоне он обязан быть, потому что
@@ -551,7 +551,9 @@ def _subscription_context(
             # тона: срок не опасность, и красить его нельзя (§7).
             "expires_soon": view.expires_soon,
             "usable": view.is_usable,
-            "download_url": f"{CONFIG_DOWNLOAD_BASE}/{view.id}/config",
+            "download_url": f"{CONFIG_DOWNLOAD_BASE}/{quote(str(view.id), safe='')}/config",
+            "connect_url": f"/connect?profile={quote(str(view.id), safe='')}",
+            "routes_url": f"/routes/edit?profile={quote(str(view.id), safe='')}",
             # Отказ виден только у своей подписки; у остальных — None.
             "refusal": refusal if view.id == config_error_id else None,
         }
@@ -791,6 +793,9 @@ def render_routes(
             "id": view.id,
             "name": view.name,
             "end_date": _end_date_text(view),
+            "download_url": f"{CONFIG_DOWNLOAD_BASE}/{quote(str(view.id), safe='')}/config",
+            "connect_url": f"/connect?profile={quote(str(view.id), safe='')}",
+            "edit_url": f"/routes/edit?profile={quote(str(view.id), safe='')}",
         }
         for view in sort_views(views)
         if view.is_usable
@@ -2307,6 +2312,7 @@ def render_connect(
     tokens: dict[str, str] | None = None,
     error: str | None = None,
     can_open_app: bool = False,
+    selected_profile_id: str = "",
 ) -> str:
     """Экран «Подключить VPN»: активный профиль, устройство, 3 шага.
 
@@ -2318,7 +2324,10 @@ def render_connect(
     tokens = tokens or {}
     active = [view for view in sort_views(views) if view.is_usable]
     items = [_connect_item(view, tokens[view.id]) for view in active if view.id in tokens]
-    primary = items[0] if items else None
+    primary = next(
+        (item for item in items if str(item["id"]) == str(selected_profile_id)),
+        items[0] if items else None,
+    )
     qr_svg = ""
     if primary is not None:
         import segno

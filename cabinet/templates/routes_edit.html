@@ -21,6 +21,15 @@
   {% endfor %}
 </div>
 
+<div class="card routes-selected-card">
+  <p class="routes-selected-line">Маршруты профиля <b>{{ selected.name }}</b></p>
+  <p class="routes-hint">Изменения применятся только к этому профилю и попадут в его новый файл .ovpn.</p>
+  <div class="routes-selected-actions">
+    <a class="btn btn-g btn-sm" href="/connect?profile={{ selected.id|urlencode }}">⚡ Быстро подключиться</a>
+    <a class="btn btn-g btn-sm" href="/subscriptions/{{ selected.id|urlencode }}/config">⬇️ Скачать .ovpn</a>
+  </div>
+</div>
+
 <form id="route-form" method="post" action="/routes/apply" class="routes-form">
   <input type="hidden" name="profile" value="{{ selected.id }}">
 

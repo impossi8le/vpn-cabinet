@@ -3054,7 +3054,7 @@ def _add_subscription_routes(
         )
 
     @app.get("/connect", response_class=HTMLResponse)
-    def connect_page(request: Request) -> Response:
+    def connect_page(request: Request, profile: str = Query(default="")) -> Response:
         """Экран «Подключить VPN»: профиль, устройство, один тап в OpenVPN Connect."""
         view = sessions.resolve(request.cookies.get(COOKIE_NAME))
         if view is None:
@@ -3088,6 +3088,7 @@ def _add_subscription_routes(
                 tokens=tokens,
                 error=error,
                 can_open_app=account.chat_id is not None,
+                selected_profile_id=profile,
             )
         )
         return _set_visitor_cookie(

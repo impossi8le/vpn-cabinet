@@ -65,19 +65,14 @@ def _details_before(html: str, title: str) -> str:
 # --- верх экрана: состояние и действия -----------------------------------
 
 
-def test_actions_sit_above_the_connections_list() -> None:
-    """«Скачать конфиг» и «Купить подписку» — выше списка подключений.
-
-    Экран открывают ради действия: скачать файл или продлить. Список — это
-    справка о том, что уже есть, и стоять выше действий он не должен.
-    """
+def test_summary_purchase_is_above_the_connections_list() -> None:
+    """Покупка — сверху, а скачивание/подключение — на карточке каждого профиля."""
     html = _html(_sub("1", "Основное"))
 
-    # Якорь — заголовок панели, а не `<title>`: «Мои подключения» стоит и там,
-    # и сравнение с ним ничего бы не проверяло.
     list_start = html.index('<span class="panel-t">Мои подключения</span>')
-    assert html.index("Скачать конфиг") < list_start
     assert html.index("Купить подписку") < list_start
+    assert html.index("Скачать .ovpn") > list_start
+    assert html.index("Быстро подключиться") > list_start
 
 
 def test_empty_screen_is_one_card_with_the_buy_button() -> None:
@@ -203,23 +198,25 @@ def test_sort_is_a_link_not_a_hidden_setting() -> None:
 # --- конфиги внизу -------------------------------------------------------
 
 
-def test_configs_are_collected_at_the_bottom() -> None:
-    """Файлы — отдельным блоком ниже списка: одно место вместо кнопки на карточке."""
+def test_each_active_profile_has_download_connect_and_routes_actions() -> None:
+    """У каждого активного профиля свои скачивание, подключение и маршруты."""
     html = _html(_sub("1", "Домашнее"), _sub("2", "Телефон"))
 
-    files = html.index("Файлы конфигурации")
-    assert html.index("Мои подключения") < files
-    tail = html[files:]
-    assert "Домашнее" in tail
-    assert "Телефон" in tail
-    assert "/config" in tail
+    for sid in ("1", "2"):
+        assert f'href="/subscriptions/{sid}/config"' in html
+        assert f'href="/connect?profile={sid}"' in html
+        assert f'href="/routes/edit?profile={sid}"' in html
+    assert html.count("Скачать .ovpn") == 2
+    assert html.count("Быстро подключиться") == 2
+    assert html.count("Настроить маршруты") == 2
 
 
-def test_configs_panel_is_collapsed() -> None:
-    """К файлам приходят редко — панель свёрнута, чтобы не удлинять экран."""
+def test_no_global_config_panel_replaces_per_profile_actions() -> None:
+    """Отдельного свёрнутого списка файлов больше нет — только кнопки на карточках."""
     html = _html(_sub("1", "Домашнее"))
 
-    assert " open" not in _details_before(html, "Файлы конфигурации")
+    assert "Файлы конфигурации" not in html
+    assert 'href="/subscriptions/1/config"' in html
 
 
 def test_expired_subscription_has_no_config_link_anywhere() -> None:

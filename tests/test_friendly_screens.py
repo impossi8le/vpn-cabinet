@@ -65,19 +65,17 @@ def _subscriptions_html() -> str:
     )
 
 
-def test_subscription_term_and_download_come_before_other_blocks() -> None:
-    """Срок и «Скачать конфиг» — раньше покупки, баланса и рефералки.
-
-    Главный вопрос экрана — «что у меня есть?». Кнопка «Купить подписку»,
-    баланс и рефералка — второстепенные ответы, и стоять выше срока им незачем:
-    человек сначала видит, что куплено, и только потом — что можно купить.
-    """
+def test_subscription_download_and_quick_connect_come_before_money_blocks() -> None:
+    """Скачивание и быстрое подключение — в карточке активного профиля выше денег/рефералки."""
     html = _subscriptions_html()
 
-    download = html.index("Скачать конфиг")
-    assert download < html.index("Купить подписку")
+    download = html.index("Скачать .ovpn")
+    connect = html.index("Быстро подключиться")
     assert download < html.index("Баланс")
     assert download < html.index("Ваш код")
+    assert connect < html.index("Баланс")
+    assert 'href="/subscriptions/1/config"' in html
+    assert 'href="/connect?profile=1"' in html
 
 
 def test_term_is_read_before_the_explaining_note() -> None:

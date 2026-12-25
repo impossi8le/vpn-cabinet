@@ -9,6 +9,7 @@
 
 <h1>Настройка маршрутов</h1>
 <p class="lead">Маршруты определяют, какие сайты идут через VPN, а какие открываются напрямую — например, банки, Госуслуги и локальные сервисы. Так подключение подстраивается под ваши задачи.</p>
+<p class="routes-binding-note">Маршруты у каждого профиля свои. Нажмите «Настроить маршруты» у нужного профиля: изменения попадут в его новый файл <span class="mono">.ovpn</span>.</p>
 
 {% if error %}
 {# Ошибка списка — не «профилей нет»: не утверждаем пустоту, пока список неизвестен. #}
@@ -29,7 +30,11 @@
         <span class="routes-profile-name">{{ profile.name }}</span>
         <span class="routes-profile-meta">{% if profile.end_date %}до {{ profile.end_date }}{% else %}срок не указан{% endif %}</span>
       </div>
-      <a class="btn btn-p btn-sm" href="/routes/edit?profile={{ profile.id|urlencode }}">✏️ Редактировать маршруты</a>
+      <div class="routes-profile-actions">
+        <a class="btn btn-p btn-sm" href="{{ profile.connect_url }}">⚡ Быстро подключиться</a>
+        <a class="btn btn-g btn-sm" href="{{ profile.download_url }}">⬇️ Скачать .ovpn</a>
+        <a class="btn btn-g btn-sm" href="{{ profile.edit_url }}">🧩 Настроить маршруты</a>
+      </div>
     </li>
     {%- endfor %}
   </ul>
@@ -37,8 +42,7 @@
 
 <div class="card routes-editor-card">
   <p class="group-t">Редактор маршрутов</p>
-  <p class="routes-note">Встроенный редактор на сайте: добавляйте домены, IP и подсети, выбирайте готовые наборы — например, «Все российские сервисы» — и применяйте изменения к одному профилю или сразу ко всем.</p>
-  <a class="btn btn-p" href="/routes/edit?profile={{ active_profiles[0].id|urlencode }}">✏️ Открыть редактор на сайте</a>
+  <p class="routes-note">Редактор на сайте привязан к выбранному профилю: добавляйте домены, IP и подсети, выбирайте готовые наборы — например, «Все российские сервисы». Можно применить к одному профилю или сразу ко всем.</p>
   <p class="routes-hint">Также можно открыть старый Telegram-редактор: <a href="https://t.me/ConfigurateYourOVPN_bot" target="_blank" rel="noopener">Открыть редактор маршрутов в Telegram</a>. Откроется Telegram-бот <span class="mono">@ConfigurateYourOVPN_bot</span> (Mini App). Нужен Telegram. Это отдельный вход — сессия utilio.cc в редактор не передаётся.</p>
 </div>
 

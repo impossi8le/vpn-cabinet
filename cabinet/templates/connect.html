@@ -12,6 +12,17 @@
 
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
+{% if active_items|length > 1 %}
+<div class="card connect-profiles-card">
+  <p class="group-t">Какой профиль подключить</p>
+  <div class="connect-profiles" aria-label="Выбор профиля">
+    {% for item in active_items %}
+    <a class="connect-profile{% if primary and item.id == primary.id %} is-active{% endif %}" href="/connect?profile={{ item.id|urlencode }}">{{ item.name }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
 {% if primary %}
 <div class="card connect-active">
   <div class="money-row">
@@ -33,9 +44,9 @@
 {% endif %}
 
 <div class="card routes-entry-card">
-  <p class="group-t">Настройка маршрутов</p>
-  <p class="routes-note">Какие сайты идут через VPN, а какие — напрямую: банки, Госуслуги, локальные сервисы.</p>
-  <a class="btn btn-g" href="/routes">🧩 Настроить маршруты</a>
+  <p class="group-t">Настройка маршрутов{% if primary %} профиля «{{ primary.name }}»{% endif %}</p>
+  <p class="routes-note">Маршруты привязаны к профилю. Здесь настраиваются сайты, которые идут через VPN, а какие — напрямую: банки, Госуслуги, локальные сервисы.</p>
+  <a class="btn btn-g" href="{% if primary %}/routes/edit?profile={{ primary.id|urlencode }}{% else %}/routes{% endif %}">🧩 Настроить маршруты{% if primary %} этого профиля{% endif %}</a>
 </div>
 
 <div class="devtabs">
@@ -96,17 +107,6 @@
   <p class="group-t">Подключить на телефоне</p>
   <div class="connect-qr">{{ qr_svg | safe }}</div>
   <p class="money-note">Отсканируйте QR-код камерой телефона. Откроется страница, с которой профиль импортируется в OpenVPN Connect.</p>
-</div>
-{% endif %}
-
-{% if active_items|length > 1 %}
-<div class="card">
-  <p class="group-t">Другие активные профили</p>
-  <ul class="connect-list">
-    {% for item in active_items[1:] %}
-    <li><span>{{ item.name }}</span> <a href="{{ item.import_uri }}">Открыть</a></li>
-    {% endfor %}
-  </ul>
 </div>
 {% endif %}
 

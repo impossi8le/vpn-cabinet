@@ -84,7 +84,9 @@ def test_routes_overview_links_native_editor_and_explains_not_persisted():
     html = client.get("/routes").text
     assert 'href="/routes/edit?profile=1"' in html
     assert 'href="/routes/edit?profile=2"' in html
-    assert "Редактировать маршруты" in html
+    assert "Настроить маршруты" in html
+    assert 'href="/connect?profile=1"' in html
+    assert 'href="/subscriptions/1/config"' in html
     assert "ConfigurateYourOVPN_bot" in html
     assert "Исходный профиль на сервере не перезаписывается" in html
 
