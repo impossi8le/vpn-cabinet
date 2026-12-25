@@ -148,8 +148,9 @@ def test_connect_selects_requested_profile_and_binds_routes_to_it() -> None:
     client.cookies.set(COOKIE_NAME, app.state.sessions.sign_in(account.id).token)
 
     html = client.get(f"/connect?profile={ids[1]}").text
-    assert 'href="/connect?profile=' + str(ids[0]) + '"' in html
-    assert html.count('is-active') >= 1
+    assert f'<option value="{ids[0]}">' in html
+    assert f'<option value="{ids[1]}" selected>' in html
+    assert 'Выберите профиль' not in html  # заголовок селекта в шаблоне другой
     assert f'href="/routes/edit?profile={ids[1]}"' in html
     assert f'href="/subscriptions/{ids[1]}/config"' in html
     assert f'href="/routes/edit?profile={ids[0]}"' not in html

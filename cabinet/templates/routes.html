@@ -30,6 +30,7 @@
         <span class="routes-profile-name">{{ profile.name }}</span>
         <span class="routes-profile-meta">{% if profile.end_date %}до {{ profile.end_date }}{% else %}срок не указан{% endif %}</span>
       </div>
+      <span class="routes-profile-id mono">{{ profile.file_name }}</span>
       <div class="routes-profile-actions">
         <a class="btn btn-p btn-sm" href="{{ profile.connect_url }}">⚡ Быстро подключиться</a>
         <a class="btn btn-g btn-sm" href="{{ profile.download_url }}" download="{{ profile.id }}.ovpn">⬇️ Скачать .ovpn</a>

@@ -130,7 +130,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 # каждый экран разошлись бы, и правка «прибрать цвет» стала бы правкой в
 # нескольких местах.
 CSS_FILE = STATIC_DIR / "cabinet.css"
-CSS_URL = "/static/cabinet.css?v=20261225b"
+CSS_URL = "/static/cabinet.css?v=20261225c"
 THEME_JS_URL = "/static/theme.js?v=20261224c"
 
 # Адрес политики и условий. Ведёт наружу; в шаблоне он обязан быть, потому что
@@ -542,6 +542,7 @@ def _subscription_context(
         return {
             "id": view.id,
             "name": view.name,
+            "file_name": f"{view.id}.ovpn",
             "status_label": view.status_label,
             "note": _SUBSCRIPTION_NOTES.get(view.status, _SUBSCRIPTION_NOTES[STATUS_UNKNOWN]),
             "tone": theme.tone_for(f"subscription_{view.status}").value,
@@ -792,6 +793,7 @@ def render_routes(
         {
             "id": view.id,
             "name": view.name,
+            "file_name": f"{view.id}.ovpn",
             "end_date": _end_date_text(view),
             "download_url": f"{CONFIG_DOWNLOAD_BASE}/{quote(str(view.id), safe='')}/config",
             "connect_url": f"/connect?profile={quote(str(view.id), safe='')}",
@@ -2324,6 +2326,13 @@ def render_connect(
     tokens = tokens or {}
     active = [view for view in sort_views(views) if view.is_usable]
     items = [_connect_item(view, tokens[view.id]) for view in active if view.id in tokens]
+    name_counts: dict[str, int] = {}
+    for item in items:
+        name = str(item["name"])
+        name_counts[name] = name_counts.get(name, 0) + 1
+    for item in items:
+        name = str(item["name"])
+        item["label"] = f"{name} — {item['id']}" if name_counts[name] > 1 else name
     primary = next(
         (item for item in items if str(item["id"]) == str(selected_profile_id)),
         items[0] if items else None,

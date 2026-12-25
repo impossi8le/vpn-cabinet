@@ -14,12 +14,18 @@
 
 {% if active_items|length > 1 %}
 <div class="card connect-profiles-card">
-  <p class="group-t">Какой профиль подключить</p>
-  <div class="connect-profiles" aria-label="Выбор профиля">
-    {% for item in active_items %}
-    <a class="connect-profile{% if primary and item.id == primary.id %} is-active{% endif %}" href="/connect?profile={{ item.id|urlencode }}">{{ item.name }}</a>
-    {% endfor %}
-  </div>
+  <form method="get" action="/connect" class="connect-profile-form">
+    <label class="field-label" for="connect-profile-select">Какой профиль подключить</label>
+    <div class="connect-profile-row">
+      <select class="connect-profile-select" id="connect-profile-select" name="profile" onchange="this.form.submit()">
+        {% for item in active_items %}
+        <option value="{{ item.id }}"{% if primary and item.id == primary.id %} selected{% endif %}>{{ item.label }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-g btn-sm" type="submit">Показать</button>
+    </div>
+    <p class="routes-hint">У каждого профиля свои файл .ovpn, быстрое подключение и маршруты.</p>
+  </form>
 </div>
 {% endif %}
 
