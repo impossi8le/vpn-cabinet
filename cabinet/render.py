@@ -2332,7 +2332,7 @@ def render_connect(
         name_counts[name] = name_counts.get(name, 0) + 1
     for item in items:
         name = str(item["name"])
-        item["label"] = f"{name} — {item['id']}" if name_counts[name] > 1 else name
+        item["label"] = f"{item['id']} · {name}" if name_counts[name] > 1 else name
     primary = next(
         (item for item in items if str(item["id"]) == str(selected_profile_id)),
         items[0] if items else None,
