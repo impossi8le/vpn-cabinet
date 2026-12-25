@@ -2985,6 +2985,52 @@ def _add_subscription_routes(
             )
         return JSONResponse({"ok": True})
 
+    @app.get("/subscriptions/{subscription_id}/download-ticket")
+    def subscription_download_ticket(request: Request, subscription_id: str) -> Response:
+        """Выдать короткоживущий подписанный URL для скачивания из Mini App.
+
+        Telegram Desktop не сохраняет файл по обычной ссылке из WebView, а
+        WebApp.downloadFile скачивает URL сам (без cookie WebView). Поэтому
+        отдаём тот же /i/<token>/config, который уже проверяет подпись,
+        владельца и активность профиля без сессионной cookie.
+        """
+        view = sessions.resolve(request.cookies.get(COOKIE_NAME))
+        if view is None:
+            return JSONResponse(
+                {"ok": False, "message": "Сессия истекла. Обновите страницу."},
+                status_code=401,
+                headers={"Cache-Control": "no-store"},
+            )
+        try:
+            raw = store.subscriptions_for(view.account_id)
+            views = subscription_views(raw, now=clock())
+        except Exception:  # noqa: BLE001
+            return JSONResponse(
+                {"ok": False, "message": "Не удалось получить профиль. Попробуйте позже."},
+                status_code=503,
+                headers={"Cache-Control": "no-store"},
+            )
+        chosen = _find_subscription(views, subscription_id)
+        if chosen is None or not chosen.is_usable:
+            return JSONResponse(
+                {"ok": False, "message": "Профиль больше не активен. Обновите страницу."},
+                status_code=404,
+                headers={"Cache-Control": "no-store"},
+            )
+        token = _make_import_token(
+            view.account_id,
+            chosen.id,
+            expires_at=clock() + timedelta(minutes=CONNECT_IMPORT_TTL_MINUTES),
+        )
+        return JSONResponse(
+            {
+                "ok": True,
+                "url": f"/i/{token}/config",
+                "file_name": f"{chosen.id}.ovpn",
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+
     @app.get("/subscriptions/{subscription_id}/config")
     async def subscription_config(request: Request, subscription_id: str) -> Response:
         """Скачать `.ovpn` по подписке — право решает подписка, а не запрос.

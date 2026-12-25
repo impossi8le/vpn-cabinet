@@ -132,6 +132,8 @@ STATIC_DIR = Path(__file__).parent / "static"
 CSS_FILE = STATIC_DIR / "cabinet.css"
 CSS_URL = "/static/cabinet.css?v=20261225d"
 THEME_JS_URL = "/static/theme.js?v=20261224c"
+CABINET_JS_URL = "/static/cabinet.js?v=20261225a"
+TELEGRAM_SDK_URL = "/static/telegram-web-app.js?v=6.0"
 
 # Адрес политики и условий. Ведёт наружу; в шаблоне он обязан быть, потому что
 # ссылки на документы стоят до кнопки входа — обещание, что вход не прячет
@@ -210,6 +212,8 @@ def _base_context() -> dict[str, object]:
         "light_css_vars": theme.light_css_variables(),
         "css_url": CSS_URL,
         "theme_js_url": THEME_JS_URL,
+        "cabinet_js_url": CABINET_JS_URL,
+        "telegram_sdk_url": TELEGRAM_SDK_URL,
         "privacy_url": PRIVACY_URL,
         "terms_url": TERMS_URL,
     }
