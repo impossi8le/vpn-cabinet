@@ -130,7 +130,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 # каждый экран разошлись бы, и правка «прибрать цвет» стала бы правкой в
 # нескольких местах.
 CSS_FILE = STATIC_DIR / "cabinet.css"
-CSS_URL = "/static/cabinet.css?v=20261225c"
+CSS_URL = "/static/cabinet.css?v=20261225d"
 THEME_JS_URL = "/static/theme.js?v=20261224c"
 
 # Адрес политики и условий. Ведёт наружу; в шаблоне он обязан быть, потому что
