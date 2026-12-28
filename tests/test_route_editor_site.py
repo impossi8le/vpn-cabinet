@@ -5,6 +5,7 @@ import io
 import re
 import zipfile
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlsplit
 
 from fastapi.testclient import TestClient
 
@@ -168,6 +169,29 @@ def test_routes_apply_current_scope_builds_file_and_allows_owner_download():
     assert download.text == "client\n# edited 1\n"
     assert download.headers["cache-control"] == "no-store"
 
+    import_links = re.findall(
+        r'href="openvpn://import-profile/(https://utilio\.cc/routes/import/[^"]+)"',
+        html,
+    )
+    assert len(import_links) == 1
+    assert "Импортировать в OpenVPN Connect" in html
+    import_path = urlsplit(import_links[0]).path
+
+    # OpenVPN Connect скачивает файл без cookie сессии: ссылка подписана.
+    guest = TestClient(_app, raise_server_exceptions=False)
+    imported = guest.get(import_path)
+    assert imported.status_code == 200
+    assert imported.text == "client\n# edited 1\n"
+    assert imported.headers["content-type"].startswith("application/x-openvpn-profile")
+    assert 'filename="1.ovpn"' in imported.headers["content-disposition"]
+    assert imported.headers["cache-control"] == "no-store"
+    assert "noindex" in imported.headers.get("x-robots-tag", "")
+
+    # Подделанная подпись не открывает даже существующий файл.
+    parts = import_path.split("/")
+    parts[3] = parts[3][:-1] + ("A" if parts[3][-1] != "A" else "B")
+    assert guest.get("/".join(parts)).status_code == 410
+
 
 def test_routes_apply_all_profiles_builds_zip():
     _api, _app, client, account, _subs, _ins, applied = _setup(count=2)
@@ -194,6 +218,15 @@ def test_routes_apply_all_profiles_builds_zip():
     assert sorted(archive.namelist()) == ["1.ovpn", "2.ovpn"]
     assert archive.read("1.ovpn").decode() == "client\n# edited 1\n"
     assert archive.read("2.ovpn").decode() == "client\n# edited 2\n"
+
+    import_links = re.findall(
+        r'href="openvpn://import-profile/(https://utilio\.cc/routes/import/[^"]+)"',
+        html,
+    )
+    assert len(import_links) == 2
+    guest = TestClient(_app, raise_server_exceptions=False)
+    contents = {guest.get(urlsplit(link).path).text for link in import_links}
+    assert contents == {"client\n# edited 1\n", "client\n# edited 2\n"}
 
 
 def test_routes_apply_validates_operations_targets_and_origin():

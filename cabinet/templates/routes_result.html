@@ -10,9 +10,14 @@
 <h1>{% if changed_count %}Маршруты готовы{% else %}Изменений нет{% endif %}</h1>
 <p class="lead">Правка применена к выбранным профилям. Сертификаты и ключи не менялись — это те же профили, только с новыми строками <span class="mono">route</span>.</p>
 
-{% if download_all_url %}
+{% if import_uri or download_all_url %}
 <div class="routes-download-all">
+  {% if import_uri %}
+  <a class="btn btn-p js-openvpn-import" id="routes-import" href="{{ import_uri }}">⚡ Импортировать в OpenVPN Connect</a>
+  {% endif %}
+  {% if download_all_url %}
   <a class="btn btn-p" href="{{ download_all_url }}">⬇️ Скачать все файлы (ZIP · {{ changed_count }})</a>
+  {% endif %}
   <a class="btn btn-g" href="/routes">Настроить ещё</a>
 </div>
 {% endif %}
@@ -25,6 +30,7 @@
     <p class="routes-result-line">Добавлено маршрутов: <b>{{ item.added_count }}</b> · удалено: <b>{{ item.removed_count }}</b></p>
     {% if item.added_preview %}<p class="routes-hint">Добавлены: <span class="mono">{{ item.added_preview }}</span></p>{% endif %}
     {% if item.skipped %}<p class="routes-hint">Не удалось определить адреса: {{ item.skipped|join(', ') }}</p>{% endif %}
+    {% if item.import_uri and changed_count != 1 %}<a class="btn btn-p btn-sm js-openvpn-import" href="{{ item.import_uri }}">⚡ Импортировать в OpenVPN Connect</a>{% endif %}
     {% if item.download_url %}<a class="btn btn-p btn-sm" href="{{ item.download_url }}">⬇️ Скачать {{ item.filename }}</a>{% endif %}
     {% else %}
     <p class="routes-result-line">{{ item.message }}</p>
@@ -35,7 +41,16 @@
 
 <div class="card routes-help-card">
   <p class="group-t">Как применить файл</p>
-  <p class="routes-note">В VPN-клиенте удалите старый профиль с тем же именем и импортируйте скачанный файл — иначе клиент продолжит подключаться по старой копии.</p>
+  <p class="routes-note">На телефоне нажмите «Импортировать в OpenVPN Connect» — приложение откроется и импортирует новый файл. На компьютере скачайте файл и импортируйте его вручную. Перед этим удалите старый профиль с тем же именем — иначе клиент продолжит подключаться по старой копии.</p>
   <p class="routes-hint">Исходный профиль на сервере не изменяется: повторное скачивание в <a href="/connect">Подключении</a> даёт исходный файл, а не этот отредактированный. Ссылка на готовые файлы живёт 15 минут.</p>
 </div>
+
+<script>
+(function () {
+  // openvpn://import-profile поддерживается мобильными OpenVPN Connect, но не
+  // Windows/macOS. На компьютере оставляем скачивание файла.
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) return;
+  document.querySelectorAll(".js-openvpn-import").forEach(function (el) { el.remove(); });
+})();
+</script>
 {% endblock %}

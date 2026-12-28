@@ -845,6 +845,7 @@ def render_routes_result(
     results: list[dict],
     download_all_url: str | None = None,
     changed_count: int = 0,
+    import_uri: str | None = None,
 ) -> str:
     """Итог правки маршрутов по одному или нескольким профилям."""
     template = _ENV.get_template("routes_result.html")
@@ -853,6 +854,7 @@ def render_routes_result(
         results=results,
         download_all_url=download_all_url,
         changed_count=changed_count,
+        import_uri=import_uri,
     )
 
 

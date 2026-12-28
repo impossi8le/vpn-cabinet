@@ -78,6 +78,7 @@ from cabinet.bot_client import (
     secret_hash,
 )
 from cabinet.configs import (
+    OVPN_CONTENT_TYPE,
     ConfigError,
     ConfigNotFound,
     ConfigService,
@@ -2383,18 +2384,38 @@ def _add_subscription_routes(
                 "download_url": download_url,
             })
         token = route_exports.put(view.account_id, edited_files) if edited_files else None
+        route_import_token = (
+            _make_route_import_token(
+                view.account_id,
+                token,
+                expires_at=clock() + timedelta(minutes=15),
+            )
+            if token
+            else None
+        )
         for rv in result_views:
             if token and rv["download_url"]:
                 idx = rv["download_url"].rsplit("/", 1)[-1]
                 rv["download_url"] = f"/routes/download/{token}/{idx}"
+                if route_import_token:
+                    rv["import_uri"] = (
+                        "openvpn://import-profile/"
+                        f"{SITE_ORIGIN.rstrip('/')}/routes/import/{route_import_token}/{idx}"
+                    )
         download_all_url = (
             f"/routes/download/{token}/all" if token and len(edited_files) > 1 else None
+        )
+        import_uri = (
+            next((rv["import_uri"] for rv in result_views if rv.get("import_uri")), None)
+            if len(edited_files) == 1
+            else None
         )
         return HTMLResponse(
             render_routes_result(
                 results=result_views,
                 download_all_url=download_all_url,
                 changed_count=len(edited_files),
+                import_uri=import_uri,
             )
         )
 
@@ -2433,6 +2454,57 @@ def _add_subscription_routes(
             content=item.content.encode("utf-8"),
             media_type="application/octet-stream",
             headers=headers,
+        )
+
+    @app.get("/routes/import/{token}/{target}")
+    def routes_import(token: str, target: str) -> Response:
+        """Отдать отредактированный .ovpn по подписанной ссылке для OpenVPN Connect.
+
+        Без сессионной cookie: OpenVPN Connect скачивает профиль по обычному
+        HTTPS-адресу. Ссылка подписана, привязана к аккаунту и живёт 15 минут;
+        перебрать чужой файл или другой индекс по ней нельзя.
+        """
+        parsed = _read_route_import_token(token, now=clock())
+        if parsed is None:
+            return HTMLResponse(
+                render_routes_notice(
+                    "Ссылка для импорта устарела или неверна (живёт 15 минут). "
+                    "Вернитесь в редактор и примените изменения ещё раз."
+                ),
+                status_code=410,
+                headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"},
+            )
+        account_id, export_token, _expires_at = parsed
+        batch = route_exports.get(export_token, account_id)
+        headers = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow"}
+        if batch is None:
+            return HTMLResponse(
+                render_routes_notice(
+                    "Файлы устарели или уже удалены (ссылка живёт 15 минут). "
+                    "Вернитесь в редактор и примените изменения ещё раз."
+                ),
+                status_code=404,
+                headers=headers,
+            )
+        try:
+            index = int(target)
+        except ValueError:
+            index = -1
+        if index < 0 or index >= len(batch.files):
+            return HTMLResponse(
+                render_routes_notice("Файл не найден. Вернитесь в редактор и попробуйте снова."),
+                status_code=404,
+                headers=headers,
+            )
+        item = batch.files[index]
+        return Response(
+            content=item.content.encode("utf-8"),
+            media_type=OVPN_CONTENT_TYPE,
+            headers={
+                **headers,
+                "Content-Disposition": f'attachment; filename="{item.filename}"',
+                "X-Content-Type-Options": "nosniff",
+            },
         )
 
     @app.get("/buy", response_class=HTMLResponse)
@@ -3389,6 +3461,54 @@ def _read_import_token(token: str, *, now: datetime) -> tuple[int, str, datetime
         if expires_at <= now:
             return None
         return int(data["a"]), str(data["s"]), expires_at
+    except Exception:  # noqa: BLE001 - любой мусор в ссылке = недействительная ссылка
+        return None
+
+
+_ROUTE_IMPORT_TOKEN_SECRET = (
+    hmac.new(
+        _INTERNAL_SECRET.encode(), b"utilio-routes-import-v1", hashlib.sha256
+    ).digest()
+    if _INTERNAL_SECRET
+    else secrets.token_bytes(32)
+)
+
+
+def _make_route_import_token(
+    account_id: int, export_token: str, *, expires_at: datetime
+) -> str:
+    """Подписанный URL для импорта отредактированного .ovpn в OpenVPN Connect.
+
+    В отличие от `/routes/download`, этот адрес должен открываться без cookie
+    сессии: OpenVPN Connect скачивает файл сам. Токен привязан к аккаунту и
+    конкретной выдаче `RouteExportStore`; срок ограничен 15 минутами.
+    """
+    payload = json.dumps(
+        {"a": account_id, "r": export_token, "e": int(expires_at.timestamp())},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    body = base64.urlsafe_b64encode(payload).rstrip(b"=").decode("ascii")
+    sig = hmac.new(
+        _ROUTE_IMPORT_TOKEN_SECRET, body.encode("ascii"), hashlib.sha256
+    ).hexdigest()[:32]
+    return f"{body}.{sig}"
+
+
+def _read_route_import_token(token: str, *, now: datetime) -> tuple[int, str, datetime] | None:
+    """Проверить подпись и срок; вернуть (account_id, export_token, expires_at)."""
+    try:
+        body, sig = token.rsplit(".", 1)
+        expected = hmac.new(
+            _ROUTE_IMPORT_TOKEN_SECRET, body.encode("ascii"), hashlib.sha256
+        ).hexdigest()[:32]
+        if not hmac.compare_digest(sig, expected):
+            return None
+        payload = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
+        data = json.loads(payload)
+        expires_at = datetime.fromtimestamp(int(data["e"]), UTC)
+        if expires_at <= now:
+            return None
+        return int(data["a"]), str(data["r"]), expires_at
     except Exception:  # noqa: BLE001 - любой мусор в ссылке = недействительная ссылка
         return None
 
