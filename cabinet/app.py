@@ -2176,7 +2176,9 @@ def _add_subscription_routes(
                 status_code=503,
             )
         except Exception:  # noqa: BLE001 - сбой хранилища переводим в экран
-            return HTMLResponse(render_routes_notice(SUBSCRIPTIONS_ERROR), status_code=502)
+            return HTMLResponse(
+                render_routes_notice(SUBSCRIPTIONS_ERROR), status_code=502
+            )
         views = subscription_views(raw, now=clock())
         active = [v for v in views if v.is_usable]
         if not active:
@@ -2195,7 +2197,10 @@ def _add_subscription_routes(
                 load_error = "Профиль больше не доступен для редактирования. Обновите список."
             else:
                 load_error = "Не удалось загрузить маршруты этого профиля."
-        profiles = [{"id": v.id, "name": v.name, "selected": v.id == selected.id} for v in active]
+        profiles = [
+            {"id": v.id, "name": v.name, "selected": v.id == selected.id}
+            for v in active
+        ]
         return HTMLResponse(
             render_routes_edit(
                 profiles=profiles,
@@ -2264,7 +2269,9 @@ def _add_subscription_routes(
                 status_code=503,
             )
         except Exception:  # noqa: BLE001
-            return HTMLResponse(render_routes_notice(SUBSCRIPTIONS_ERROR), status_code=502)
+            return HTMLResponse(
+                render_routes_notice(SUBSCRIPTIONS_ERROR), status_code=502
+            )
         active = [v for v in subscription_views(raw, now=clock()) if v.is_usable]
         if not active:
             return RedirectResponse("/routes", status_code=303)
@@ -2279,13 +2286,10 @@ def _add_subscription_routes(
         presets_values = [str(v) for v in (presets or [])]
         if any(v not in ("ru", "banks") for v in presets_values):
             return _routes_edit_screen(
-                view.account_id,
-                selected.id,
+                view.account_id, selected.id,
                 error="Неизвестный набор маршрутов.",
-                add_text=add,
-                remove_text=remove_text,
-                presets_selected=presets_values,
-                remove_selected=list(remove or []),
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
                 status_code=400,
             )
         try:
@@ -2293,25 +2297,18 @@ def _add_subscription_routes(
             remove_values = parse_target_text(remove_text)
         except ValueError as exc:
             return _routes_edit_screen(
-                view.account_id,
-                selected.id,
-                error=str(exc),
-                add_text=add,
-                remove_text=remove_text,
-                presets_selected=presets_values,
-                remove_selected=list(remove or []),
+                view.account_id, selected.id,
+                error=str(exc), add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
                 status_code=400,
             )
         remove_all = list(dict.fromkeys([*(remove or []), *remove_values]))
         if not presets_values and not add_values and not remove_all:
             return _routes_edit_screen(
-                view.account_id,
-                selected.id,
+                view.account_id, selected.id,
                 error="Выберите набор, добавьте сайты/адреса или отметьте маршруты для удаления.",
-                add_text=add,
-                remove_text=remove_text,
-                presets_selected=presets_values,
-                remove_selected=list(remove or []),
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
                 status_code=400,
             )
         try:
@@ -2324,13 +2321,10 @@ def _add_subscription_routes(
             )
         except BotUnreachable:
             return _routes_edit_screen(
-                view.account_id,
-                selected.id,
+                view.account_id, selected.id,
                 error="Сервис временно недоступен. Попробуйте ещё раз через минуту.",
-                add_text=add,
-                remove_text=remove_text,
-                presets_selected=presets_values,
-                remove_selected=list(remove or []),
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
                 status_code=503,
             )
         except BotError as exc:
@@ -2340,13 +2334,9 @@ def _add_subscription_routes(
                 else "Не удалось применить изменения. Попробуйте ещё раз."
             )
             return _routes_edit_screen(
-                view.account_id,
-                selected.id,
-                error=message,
-                add_text=add,
-                remove_text=remove_text,
-                presets_selected=presets_values,
-                remove_selected=list(remove or []),
+                view.account_id, selected.id, error=message,
+                add_text=add, remove_text=remove_text,
+                presets_selected=presets_values, remove_selected=list(remove or []),
                 status_code=(
                     400 if exc.code in ("config_not_found", "subscription_expired") else 502
                 ),
@@ -2361,7 +2351,10 @@ def _add_subscription_routes(
             filename = safe_filename(str(raw_filename))
             added = item.get("added") or []
             removed = item.get("removed") or []
-            cidrs = [str(a.get("cidr")) for a in added if isinstance(a, dict) and a.get("cidr")]
+            cidrs = [
+                str(a.get("cidr")) for a in added
+                if isinstance(a, dict) and a.get("cidr")
+            ]
             skipped = [str(v) for v in (item.get("skipped") or [])]
             is_ok = bool(item.get("success") and item.get("changed") and item.get("ovpn_text"))
             message = str(item.get("message") or "")
@@ -2377,19 +2370,19 @@ def _add_subscription_routes(
             if is_ok:
                 edited_files.append(EditedFile(filename, str(item.get("ovpn_text"))))
                 download_url = f"__pending__/{len(edited_files) - 1}"
-            result_views.append(
-                {
-                    "filename": filename,
-                    "ok": is_ok,
-                    "changed": bool(item.get("changed")),
-                    "added_count": len(added),
-                    "removed_count": len(removed),
-                    "added_preview": (", ".join(cidrs[:10]) + ("…" if len(cidrs) > 10 else "")),
-                    "skipped": skipped,
-                    "message": message,
-                    "download_url": download_url,
-                }
-            )
+            result_views.append({
+                "filename": filename,
+                "ok": is_ok,
+                "changed": bool(item.get("changed")),
+                "added_count": len(added),
+                "removed_count": len(removed),
+                "added_preview": (
+                    ", ".join(cidrs[:10]) + ("…" if len(cidrs) > 10 else "")
+                ),
+                "skipped": skipped,
+                "message": message,
+                "download_url": download_url,
+            })
         token = route_exports.put(view.account_id, edited_files) if edited_files else None
         route_import_token = (
             _make_route_import_token(
@@ -3473,13 +3466,17 @@ def _read_import_token(token: str, *, now: datetime) -> tuple[int, str, datetime
 
 
 _ROUTE_IMPORT_TOKEN_SECRET = (
-    hmac.new(_INTERNAL_SECRET.encode(), b"utilio-routes-import-v1", hashlib.sha256).digest()
+    hmac.new(
+        _INTERNAL_SECRET.encode(), b"utilio-routes-import-v1", hashlib.sha256
+    ).digest()
     if _INTERNAL_SECRET
     else secrets.token_bytes(32)
 )
 
 
-def _make_route_import_token(account_id: int, export_token: str, *, expires_at: datetime) -> str:
+def _make_route_import_token(
+    account_id: int, export_token: str, *, expires_at: datetime
+) -> str:
     """Подписанный URL для импорта отредактированного .ovpn в OpenVPN Connect.
 
     В отличие от `/routes/download`, этот адрес должен открываться без cookie
@@ -3491,9 +3488,9 @@ def _make_route_import_token(account_id: int, export_token: str, *, expires_at: 
         separators=(",", ":"),
     ).encode("utf-8")
     body = base64.urlsafe_b64encode(payload).rstrip(b"=").decode("ascii")
-    sig = hmac.new(_ROUTE_IMPORT_TOKEN_SECRET, body.encode("ascii"), hashlib.sha256).hexdigest()[
-        :32
-    ]
+    sig = hmac.new(
+        _ROUTE_IMPORT_TOKEN_SECRET, body.encode("ascii"), hashlib.sha256
+    ).hexdigest()[:32]
     return f"{body}.{sig}"
 
 
