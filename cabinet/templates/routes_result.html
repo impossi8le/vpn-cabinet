@@ -41,16 +41,24 @@
 
 <div class="card routes-help-card">
   <p class="group-t">Как применить файл</p>
-  <p class="routes-note">На телефоне нажмите «Импортировать в OpenVPN Connect» — приложение откроется и импортирует новый файл. На компьютере скачайте файл и импортируйте его вручную. Перед этим удалите старый профиль с тем же именем — иначе клиент продолжит подключаться по старой копии.</p>
+  <p class="routes-note">На телефоне кнопка «Импортировать в OpenVPN Connect» откроет приложение и импортирует новый файл. На компьютере она скачает файл — импортируйте его вручную. Перед этим удалите старый профиль с тем же именем — иначе клиент продолжит подключаться по старой копии.</p>
   <p class="routes-hint">Исходный профиль на сервере не изменяется: повторное скачивание в <a href="/connect">Подключении</a> даёт исходный файл, а не этот отредактированный. Ссылка на готовые файлы живёт 15 минут.</p>
 </div>
 
 <script>
 (function () {
   // openvpn://import-profile поддерживается мобильными OpenVPN Connect, но не
-  // Windows/macOS. На компьютере оставляем скачивание файла.
+  // Windows/macOS. На компьютере кнопка остаётся видимой, но ведёт на скачивание
+  // файла: пользователь импортирует его вручную, без мёртвой ссылки.
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) return;
-  document.querySelectorAll(".js-openvpn-import").forEach(function (el) { el.remove(); });
+  document.querySelectorAll(".js-openvpn-import").forEach(function (el) {
+    var href = el.getAttribute("href") || "";
+    var prefix = "openvpn://import-profile/";
+    if (href.indexOf(prefix) === 0) {
+      el.setAttribute("href", href.slice(prefix.length));
+      el.setAttribute("title", "На компьютере файл скачается — импортируйте его в OpenVPN Connect вручную.");
+    }
+  });
 })();
 </script>
 {% endblock %}

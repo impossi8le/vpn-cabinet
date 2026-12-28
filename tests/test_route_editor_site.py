@@ -1,4 +1,5 @@
 """Нативный редактор маршрутов utilio.cc: применение, все профили и скачивание."""
+
 from __future__ import annotations
 
 import io
@@ -22,13 +23,15 @@ def _setup(count: int = 2, *, apply_result=None, inspect_error=None):
     subs = []
     for i in range(count):
         config = api.add_config(account.id, body=f"# config {i}\n")
-        subs.append(api.add_subscription(
-            account.id,
-            name=f"Профиль {i + 1}",
-            status="active",
-            expires_at=NOW + timedelta(days=30),
-            config_id=config.id,
-        ))
+        subs.append(
+            api.add_subscription(
+                account.id,
+                name=f"Профиль {i + 1}",
+                status="active",
+                expires_at=NOW + timedelta(days=30),
+                config_id=config.id,
+            )
+        )
     inspected = []
     applied = []
 
@@ -38,23 +41,29 @@ def _setup(count: int = 2, *, apply_result=None, inspect_error=None):
             raise inspect_error
         return [
             {
-                "cidr": "10.0.0.0/8", "source": "vk.com",
-                "network": "10.0.0.0", "netmask": "255.0.0.0",
+                "cidr": "10.0.0.0/8",
+                "source": "vk.com",
+                "network": "10.0.0.0",
+                "netmask": "255.0.0.0",
             },
             {
-                "cidr": "10.1.0.0/16", "source": "ozon.ru",
-                "network": "10.1.0.0", "netmask": "255.255.0.0",
+                "cidr": "10.1.0.0/16",
+                "source": "ozon.ru",
+                "network": "10.1.0.0",
+                "netmask": "255.255.0.0",
             },
         ]
 
     def routes_apply(account_id: int, config_ids, *, presets=None, add=None, remove=None):
-        applied.append({
-            "account_id": account_id,
-            "config_ids": list(config_ids),
-            "presets": list(presets or []),
-            "add": list(add or []),
-            "remove": list(remove or []),
-        })
+        applied.append(
+            {
+                "account_id": account_id,
+                "config_ids": list(config_ids),
+                "presets": list(presets or []),
+                "add": list(add or []),
+                "remove": list(remove or []),
+            }
+        )
         if apply_result is not None:
             return apply_result
         return [
@@ -147,13 +156,15 @@ def test_routes_apply_current_scope_builds_file_and_allows_owner_download():
         headers={"Origin": "http://testserver"},
     )
     assert resp.status_code == 200
-    assert applied == [{
-        "account_id": account.id,
-        "config_ids": ["1"],
-        "presets": ["ru"],
-        "add": ["vk.com", "8.8.8.8"],
-        "remove": ["10.0.0.0/8", "ozon.ru"],
-    }]
+    assert applied == [
+        {
+            "account_id": account.id,
+            "config_ids": ["1"],
+            "presets": ["ru"],
+            "add": ["vk.com", "8.8.8.8"],
+            "remove": ["10.0.0.0/8", "ozon.ru"],
+        }
+    ]
     html = resp.text
     assert "Маршруты готовы" in html
     assert "Добавлено маршрутов: <b>2</b>" in html
@@ -244,7 +255,8 @@ def test_routes_apply_validates_operations_targets_and_origin():
     too_many = client.post(
         "/routes/apply",
         data={
-            "profile": "1", "scope": "current",
+            "profile": "1",
+            "scope": "current",
             "add": " ".join(f"d{i}.example" for i in range(101)),
         },
     )
@@ -258,21 +270,37 @@ def test_routes_apply_validates_operations_targets_and_origin():
 
 
 def test_routes_apply_unchanged_and_editor_failure_have_no_download_links():
-    unchanged = [{
-        "config_id": "1", "filename": "1.ovpn", "success": False, "changed": False,
-        "error": "already_present", "message": "Уже есть в конфиге: vk.com",
-        "added": [], "removed": [], "skipped": [],
-    }]
+    unchanged = [
+        {
+            "config_id": "1",
+            "filename": "1.ovpn",
+            "success": False,
+            "changed": False,
+            "error": "already_present",
+            "message": "Уже есть в конфиге: vk.com",
+            "added": [],
+            "removed": [],
+            "skipped": [],
+        }
+    ]
     _api, _app, client, _acc, _subs, _ins, _applied = _setup(count=1, apply_result=unchanged)
     resp = client.post("/routes/apply", data={"profile": "1", "scope": "current", "add": "vk.com"})
     assert resp.status_code == 200
     assert "Уже есть в конфиге: vk.com" in resp.text and "/routes/download/" not in resp.text
 
-    error_result = [{
-        "config_id": "1", "filename": "1.ovpn", "success": False, "changed": False,
-        "error": "editor_unavailable", "message": "долго",
-        "added": [], "removed": [], "skipped": [],
-    }]
+    error_result = [
+        {
+            "config_id": "1",
+            "filename": "1.ovpn",
+            "success": False,
+            "changed": False,
+            "error": "editor_unavailable",
+            "message": "долго",
+            "added": [],
+            "removed": [],
+            "skipped": [],
+        }
+    ]
     _api2, _app2, client2, _acc2, _subs2, _ins2, _ap2 = _setup(count=1, apply_result=error_result)
     r2 = client2.post("/routes/apply", data={"profile": "1", "scope": "current", "add": "vk.com"})
     assert r2.status_code == 200 and "Редактор маршрутов временно недоступен" in r2.text

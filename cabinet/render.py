@@ -761,8 +761,10 @@ def render_subscriptions(
         invite_url = f"https://t.me/free1vpnbot?start=ref_{referral_code}"
         share_text = "Попробуй этот VPN — по моей ссылке скидка 10% на первый месяц"
         referral_share_url = (
-            "https://t.me/share/url?url=" + quote(invite_url, safe="")
-            + "&text=" + quote(share_text, safe="")
+            "https://t.me/share/url?url="
+            + quote(invite_url, safe="")
+            + "&text="
+            + quote(share_text, safe="")
         )
     return template.render(
         **_base_context(),
