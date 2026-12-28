@@ -1,0 +1,113 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">VPN в Telegram</p>
+    <h1>VPN в Telegram: бот @free1vpnbot и кабинет</h1>
+    <p class="lead">Utilio — VPN в Телеграме: основная точка входа находится в чате с ботом @free1vpnbot, а кабинет на сайте помогает управлять подпиской. Первые 7 дней — бесплатно, на одно устройство, без карты.</p>
+  </div>
+</section>
+
+<section class="section section--tight" id="start">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Как начать</p>
+      <h2>Как подключить VPN через Telegram</h2>
+      <p>Регистрироваться на сайте для старта не нужно: всё начинается в чате. Условия бесплатной недели отдельно описаны на странице <a href="/vpn-bez-karty">«VPN без карты»</a>.</p>
+    </div>
+    <ol class="steps">
+      <li class="steps__item"><span class="steps__num">01</span><h3 class="steps__title">Откройте бота</h3><p class="steps__text">Перейдите к <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a> в Telegram — это основной вход в сервис.</p></li>
+      <li class="steps__item"><span class="steps__num">02</span><h3 class="steps__title">Включите бесплатный период</h3><p class="steps__text">Нажмите «7 дней бесплатно». Период действует на одно устройство, банковская карта не нужна.</p></li>
+      <li class="steps__item"><span class="steps__num">03</span><h3 class="steps__title">Выберите сервер</h3><p class="steps__text">США, Германия или Нидерланды. Бот пришлёт файл <code>.ovpn</code>, короткую инструкцию и кнопку «⚡ Открыть в OpenVPN Connect».</p></li>
+      <li class="steps__item"><span class="steps__num">04</span><h3 class="steps__title">Подключитесь</h3><p class="steps__text">Импортируйте профиль в OpenVPN Connect на iPhone, iPad, Windows или macOS. На Android можно использовать наше приложение со страницы <code>/app</code>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="chat">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Сообщения бота</p>
+      <h2>Что приходит в чат</h2>
+      <p>Бот не просто выдаёт файл: вместе с ним приходит всё, что нужно для первого подключения.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature"><p class="feature__kicker">01 / ФАЙЛ</p><h3>Конфигурация .ovpn</h3><p>Файл для OpenVPN-клиента. Если потеряете, его можно скачать повторно в кабинете.</p></article>
+      <article class="feature"><p class="feature__kicker">02 / КНОПКА</p><h3>«⚡ Открыть в OpenVPN Connect»</h3><p>Кнопка под сообщением с профилем: клиент скачивает файл и предлагает его импортировать.</p></article>
+      <article class="feature"><p class="feature__kicker">03 / ИНСТРУКЦИЯ</p><h3>Шаги для вашего устройства</h3><p>Короткая инструкция приходит вместе с файлом — отдельно искать её на сайте не нужно.</p></article>
+      <article class="feature"><p class="feature__kicker">04 / РЕГИОН</p><h3>США, Германия, Нидерланды</h3><p>Сервер выбирается при покупке в боте. Сменить регион позже можно в кабинете.</p></article>
+      <article class="feature"><p class="feature__kicker">05 / ОПЛАТА</p><h3>Тариф и ЮKassa</h3><p>Тариф оформляется в чате, оплата — картой РФ или через СБП на странице ЮKassa. Автопродления нет.</p></article>
+      <article class="feature"><p class="feature__kicker">06 / ПОМОЩЬ</p><h3>@FreeVPNHelp_bot</h3><p>Если что-то не получается, напишите в поддержку — она тоже живёт в Telegram. Телефон и WhatsApp не поддерживаются.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="cabinet">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Зачем нужен кабинет /login</h2>
+      <p>Кабинет на <a href="/login">utilio.cc/login</a> — необязательный, но полезный второй вход. Войти можно по почте или через Telegram. В кабинете собраны подписки, можно сменить регион и повторно скачать конфигурацию — например, если подключаете новое устройство.</p>
+      <p>Маршруты вынесены в отдельный раздел <a href="/routes">/routes</a>: там видно, какие адреса идут через VPN, а какие открываются напрямую. Редактор маршрутов работает в Telegram Mini App @ConfigurateYourOVPN_bot; у него собственный вход, сессия utilio.cc в редактор не передаётся.</p>
+      <p>Если подключаете второе устройство, загляните на страницу <a href="/vpn-dlya-iphone">VPN для iPhone</a> — там описан клиент OpenVPN Connect; на Android есть своё приложение.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Частые ситуации</h2>
+      <p><strong>Сообщение с файлом потерялось.</strong> Зайдите в кабинет utilio.cc, войдите по почте или через Telegram и скачайте конфигурацию повторно. Заодно там можно сменить регион.</p>
+      <p><strong>Нужно подключить второе устройство.</strong> Один тариф действует на одно устройство; для второго и третьего оформите комплект — он даёт скидку 10% или 15%.</p>
+      <p><strong>Не получается войти в кабинет.</strong> Напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>: поддержка в Telegram поможет разобраться с входом и подключением. Телефон и WhatsApp не поддерживаются.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="terms">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Условия, тарифы и оплата</h2>
+      <p>Оплата проходит на странице ЮKassa: банковская карта РФ или СБП. Автопродления нет: когда период заканчивается, доступ останавливается, а следующий период вы продлеваете вручную в боте или в кабинете.</p>
+      <ul class="checklist">
+        <li><strong>Бесплатный старт:</strong> 7 дней на одно устройство, банковская карта не нужна.</li>
+        <li><strong>Тарифы за одно устройство:</strong> 30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽; на 360 дней это 3,61 ₽ в день.</li>
+        <li><strong>Комплекты:</strong> два устройства — −10%, три — −15%.</li>
+        <li><strong>Регионы и протокол:</strong> США, Германия, Нидерланды; OpenVPN.</li>
+        <li><strong>Возврат:</strong> если сервис не работает по нашей вине и мы не смогли решить проблему, напишите в поддержку — вернём деньги за неиспользованный период.</li>
+        <li><strong>Реферальная программа:</strong> приглашённый друг получает −10% на первый платёж, пригласивший — 100 ₽ на бонусный счёт после оплаты друга (холд 7 дней). Бонусы тратятся только на подписку, вывода нет.</li>
+      </ul>
+      <p>Поддержка — <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a> в Telegram; телефон и WhatsApp не поддерживаются. Общие шаги подключения для всех устройств собраны в разделе <a href="/how-to">«Как подключить»</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>Telegram: коротко о главном</h2>
+    </div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Начните прямо в Telegram</h2>
+        <p class="cta-band__text">7 дней бесплатно, одно устройство, карта не нужна. Бот пришлёт конфигурацию и инструкцию в чат.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Открыть @free1vpnbot</a>
+        <a class="btn btn-ghost btn-lg" href="/tariffs">Тарифы</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

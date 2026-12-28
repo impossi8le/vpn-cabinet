@@ -108,6 +108,7 @@ from cabinet.render import (
     RATE_LIMIT_ERROR,
     REGION_UNREACHABLE,
     SITE_ORIGIN,
+    SITE_PAGES,
     STATIC_DIR,
     TELEGRAM_CHECK_LABEL,
     TRIAL_DAYS,
@@ -895,13 +896,44 @@ def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
     def site_about() -> Response:
         return HTMLResponse(render_site("about", origin))
 
+    @app.get("/vpn-dlya-iphone", response_class=HTMLResponse, include_in_schema=False)
+    def site_iphone() -> Response:
+        return HTMLResponse(render_site("iphone", origin))
+
+    @app.get("/vpn-dlya-android", response_class=HTMLResponse, include_in_schema=False)
+    def site_android() -> Response:
+        return HTMLResponse(render_site("android", origin))
+
+    @app.get("/vpn-dlya-windows", response_class=HTMLResponse, include_in_schema=False)
+    def site_windows() -> Response:
+        return HTMLResponse(render_site("windows", origin))
+
+    @app.get("/vpn-dlya-macos", response_class=HTMLResponse, include_in_schema=False)
+    def site_macos() -> Response:
+        return HTMLResponse(render_site("macos", origin))
+
+    @app.get("/vpn-v-telegram", response_class=HTMLResponse, include_in_schema=False)
+    def site_telegram() -> Response:
+        return HTMLResponse(render_site("telegram", origin))
+
+    @app.get("/vpn-bez-karty", response_class=HTMLResponse, include_in_schema=False)
+    def site_no_card() -> Response:
+        return HTMLResponse(render_site("no_card", origin))
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon_ico() -> Response:
+        # Googlebot-Image и браузеры запрашивают /favicon.ico без <link>. Отдаём
+        # постоянным редиректом наш SVG-значок, чтобы в логах не было 404.
+        return RedirectResponse("/static/favicon.svg", status_code=301)
+
     @app.get("/robots.txt", include_in_schema=False)
     def robots_txt() -> Response:
         body = "\n".join(
             [
                 "User-agent: *",
                 "Allow: /",
-                "Disallow: /login",
+                # /login не закрыт в robots: на страницах входа стоит meta noindex,
+                # иначе поисковик не увидит его и оставит старые URL в индексе.
                 "Disallow: /buy",
                 "Disallow: /subscriptions",
                 "Disallow: /routes",
@@ -945,17 +977,13 @@ def _add_site_routes(app: FastAPI, *, public_base: str = "") -> None:
     @app.get("/sitemap.xml", include_in_schema=False)
     def sitemap_xml() -> Response:
         pages = [
-            ("/", "1.0"),
-            ("/tariffs", "0.9"),
-            ("/how-to", "0.8"),
-            ("/faq", "0.7"),
-            ("/about", "0.6"),
-            ("/terms", "0.3"),
-            ("/privacy", "0.3"),
+            (meta["path"], meta.get("priority", "0.5"), meta.get("lastmod", "2026-12-17"))
+            for meta in SITE_PAGES.values()
         ]
+        pages += [("/terms", "0.3", "2026-12-28"), ("/privacy", "0.3", "2026-12-28")]
         rows = "".join(
-            f"<url><loc>{origin}{path}</loc><lastmod>2026-12-17</lastmod><priority>{priority}</priority></url>"
-            for path, priority in pages
+            f"<url><loc>{origin}{path}</loc><lastmod>{lastmod}</lastmod><priority>{priority}</priority></url>"
+            for path, priority, lastmod in pages
         )
         body = (
             '<?xml version="1.0" encoding="UTF-8"?>'

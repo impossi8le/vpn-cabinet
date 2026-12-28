@@ -1,0 +1,124 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">macOS</p>
+    <h1>VPN для macOS: Tunnelblick или OpenVPN Connect</h1>
+    <p class="lead">Utilio — VPN в Telegram. На Mac файл .ovpn из бота открывается в Tunnelblick или OpenVPN Connect — подойдёт любой из этих клиентов. Первые 7 дней на одно устройство бесплатны, карта для старта не нужна.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="callout"><strong>Сначала — конфигурация.</strong> Откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a>, нажмите «7 дней бесплатно» и выберите сервер: США, Германия или Нидерланды. Бот пришлёт файл <code>.ovpn</code> и короткую инструкцию; сохраните файл на Mac — он понадобится любому из двух клиентов.</div>
+  </div>
+</section>
+
+<section class="section section--tight" id="clients">
+  <div class="site-wrap">
+    <article class="device" id="tunnelblick">
+      <div class="device__head"><h2>Tunnelblick</h2><span class="device__tag">tunnelblick.net</span></div>
+      <ol>
+        <li>Скачайте и установите <a href="https://tunnelblick.net/downloads.html" rel="noopener" target="_blank">Tunnelblick</a> с официального сайта tunnelblick.net.</li>
+        <li>Дважды кликните по сохранённому файлу <code>.ovpn</code> — Tunnelblick импортирует конфигурацию. При запросе введите пароль администратора.</li>
+        <li>Нажмите на значок Tunnelblick в строке меню, выберите профиль и нажмите «Подключить».</li>
+      </ol>
+      <p class="note">Отдельного приложения Utilio для macOS нет: на Mac используется Tunnelblick или OpenVPN Connect.</p>
+    </article>
+    <article class="device" id="openvpn">
+      <div class="device__head"><h2>OpenVPN Connect</h2><span class="device__tag">openvpn.net</span></div>
+      <ol>
+        <li>Установите <a href="https://openvpn.net/client/" rel="noopener" target="_blank">OpenVPN Connect для macOS</a> с официального сайта openvpn.net.</li>
+        <li>В чате с ботом нажмите «⚡ Открыть в OpenVPN Connect» под сообщением с профилем — клиент скачает файл и предложит импортировать. Подтвердите импорт.</li>
+        <li>Если кнопка не сработала, скачайте <code>.ovpn</code> и укажите его при импорте вручную.</li>
+      </ol>
+      <p class="note">Выберите один клиент — Tunnelblick или OpenVPN Connect. Оба открывают один и тот же файл из бота, поэтому второй нужен лишь как запасной вариант.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>После подключения</h2>
+      <p>Подписками удобно управлять в кабинете <a href="/login">utilio.cc/login</a>: вход по почте или через Telegram, там же видны активные подписки, можно сменить регион и повторно скачать конфигурацию. Маршруты настраиваются в Telegram Mini App @ConfigurateYourOVPN_bot — редактор открывается из кабинета и использует отдельный вход.</p>
+      <p>Если VPN нужен и на телефоне, посмотрите страницы для <a href="/vpn-dlya-iphone">iPhone</a> и <a href="/vpn-dlya-android">Android</a>. Один тариф рассчитан на одно устройство; если устройств два или три, оформите комплект — скидка составит 10% или 15%.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="prices">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Тарифы</p>
+      <h2>Стоимость для Mac</h2>
+      <p>Один тариф — одно устройство. Первые 7 дней бесплатны, дальше — по вашему выбору.</p>
+    </div>
+    {% include "_site_prices.html" %}
+    <p class="section-tail">На 30 дней — 140 ₽, на 90 — 400 ₽, на 180 — 750 ₽, на 360 — 1 300 ₽. Два устройства — скидка 10%, три — 15%. Подробнее — на странице <a href="/tariffs">тарифов</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="terms">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Условия</p>
+      <h2>Что важно знать</h2>
+    </div>
+    <div class="feature-grid">
+      <article class="feature"><p class="feature__kicker">01 / СТАРТ</p><h3>7 дней без карты</h3><p>Пробный период действует на одно устройство. Банковская карта для него не нужна, а по окончании срока доступ останавливается сам — автоматических списаний нет.</p></article>
+      <article class="feature"><p class="feature__kicker">02 / РЕГИОНЫ</p><h3>США, Германия, Нидерланды</h3><p>Сервер выбирается при покупке в боте. Сменить регион можно позже в кабинете utilio.cc.</p></article>
+      <article class="feature"><p class="feature__kicker">03 / ПРОТОКОЛ</p><h3>OpenVPN</h3><p>Конфигурация .ovpn из бота открывается в Tunnelblick и OpenVPN Connect. На Android у Utilio есть своё приложение.</p></article>
+      <article class="feature"><p class="feature__kicker">04 / ОПЛАТА</p><h3>Карта РФ или СБП</h3><p>Оплата проходит на странице ЮKassa. Автопродления нет — следующий период вы продлеваете вручную в боте или в кабинете.</p></article>
+      <article class="feature"><p class="feature__kicker">05 / ВОЗВРАТ</p><h3>Если проблема на нашей стороне</h3><p>Когда сервис не работает по нашей вине и мы не смогли решить проблему, напишите в поддержку — вернём деньги за неиспользованный период.</p></article>
+      <article class="feature"><p class="feature__kicker">06 / ПОДДЕРЖКА</p><h3>@FreeVPNHelp_bot</h3><p>Поддержка работает в Telegram: <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>. Телефон и WhatsApp не поддерживаются.</p></article>
+    </div>
+    <div class="callout"><strong>Реферальная программа.</strong> Друг по вашей ссылке получает −10% на первый платёж. Вам после его оплаты начисляется 100 ₽ на бонусный счёт; бонусы тратятся только на подписку, вывести их нельзя.</div>
+    <p class="small muted">Правила оказания услуг и обработки данных — в разделах <a href="/terms">«Условия»</a> и <a href="/privacy">«Конфиденциальность»</a>.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Если Mac не подключается</h2>
+      <p>Проверьте по порядку:</p>
+      <ul class="checklist">
+        <li>Tunnelblick или OpenVPN Connect установлен с официального сайта, а файл <code>.ovpn</code> сохранён на Mac целиком.</li>
+        <li>При импорте в Tunnelblick был введён пароль администратора — без него профиль не установится.</li>
+        <li>Срок подписки ещё действует: это видно в <a href="/login">кабинете utilio.cc</a>.</li>
+      </ul>
+      <p>Если ошибка повторяется, попробуйте второй клиент из двух, описанных выше: файл .ovpn подходит и Tunnelblick, и OpenVPN Connect. Если и это не помогло, напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>, укажите версию macOS и приложите скриншот ошибки. Телефон и WhatsApp не поддерживаются — помощь работает в Telegram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>macOS: коротко о главном</h2>
+    </div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Начните с бесплатной недели</h2>
+        <p class="cta-band__text">7 дней на одно устройство, без карты. Файл .ovpn из бота откроется в Tunnelblick или OpenVPN Connect.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Открыть @free1vpnbot</a>
+        <a class="btn btn-ghost btn-lg" href="/how-to">Все инструкции</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

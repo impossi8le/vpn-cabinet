@@ -1,0 +1,141 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">Android</p>
+    <h1>VPN для Android: своё приложение или OpenVPN Connect</h1>
+    <p class="lead">Utilio — VPN в Telegram. На Android можно скачать наше приложение с готовым APK со страницы /app или импортировать файл .ovpn в OpenVPN Connect из Google Play. Первые 7 дней — бесплатно, на одно устройство, без карты.</p>
+  </div>
+</section>
+
+<section class="section section--tight" id="start">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Как подключить</p>
+      <h2>Сначала конфигурация, потом клиент</h2>
+      <p>Оба способа начинаются одинаково — с бесплатного периода в боте. Клиент вы выбираете сами.</p>
+    </div>
+    <ol class="steps">
+      <li class="steps__item"><span class="steps__num">01</span><h3 class="steps__title">Откройте бота</h3><p class="steps__text">Перейдите к <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a> и нажмите «7 дней бесплатно». Банковская карта для пробного периода не нужна.</p></li>
+      <li class="steps__item"><span class="steps__num">02</span><h3 class="steps__title">Выберите сервер</h3><p class="steps__text">США, Германия или Нидерланды. Позже регион можно сменить в кабинете.</p></li>
+      <li class="steps__item"><span class="steps__num">03</span><h3 class="steps__title">Получите файл</h3><p class="steps__text">Бот пришлёт файл <code>.ovpn</code> и короткую инструкцию для Android.</p></li>
+      <li class="steps__item"><span class="steps__num">04</span><h3 class="steps__title">Выберите способ</h3><p class="steps__text">Наше приложение с APK или OpenVPN Connect из Google Play — оба варианта описаны ниже.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--tight" id="app">
+  <div class="site-wrap">
+    <article class="device">
+      <div class="device__head"><h2>Способ 1. Наше приложение</h2><span class="device__tag">APK · Android 8.0 и новее</span></div>
+      <ol>
+        <li>Откройте <a href="{{ android_url }}" rel="noopener" target="_blank">страницу приложения utilio.cc/app</a> и скачайте APK.</li>
+        <li>Разрешите установку из этого источника, когда Android об этом попросит.</li>
+        <li>Откройте приложение и войдите тем же Telegram-аккаунтом, что и подписка. Если приложение покажет код — введите его в чате с ботом.</li>
+        <li>Нажмите «Подключить».</li>
+      </ol>
+      <p class="note">Приложение работает на Android 8.0 и новее. Это наш клиент для Android; на iPhone и iPad его нет — там используется OpenVPN Connect.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section section--tight" id="openvpn">
+  <div class="site-wrap">
+    <article class="device">
+      <div class="device__head"><h2>Способ 2. OpenVPN Connect</h2><span class="device__tag">Google Play · файл .ovpn</span></div>
+      <ol>
+        <li>Установите <a href="https://play.google.com/store/apps/details?id=net.openvpn.openvpn" rel="noopener" target="_blank">OpenVPN Connect</a> из Google Play.</li>
+        <li>В чате с ботом нажмите «⚡ Открыть в OpenVPN Connect» под сообщением с профилем — клиент сам скачает и импортирует файл.</li>
+        <li>Если кнопка не открылась, скачайте файл <code>.ovpn</code> и импортируйте вручную: «+» → File / Файл → выберите файл → Add.</li>
+        <li>Включите переключатель рядом с профилем.</li>
+      </ol>
+      <p class="note">Выберите тот клиент, который вам удобнее: подписка и регион остаются одними и теми же.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section section--tight" id="terms">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Условия сервиса</h2>
+      <p>Коротко о том, что важно знать до оформления платного периода.</p>
+      <ul class="checklist">
+        <li><strong>Пробный период.</strong> 7 дней на одно устройство, банковская карта не нужна. Когда срок заканчивается, доступ останавливается, автоматических списаний нет.</li>
+        <li><strong>Тарифы за одно устройство.</strong> 30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽.</li>
+        <li><strong>Комплекты.</strong> Два устройства — скидка 10%, три — скидка 15%.</li>
+        <li><strong>Регионы и протокол.</strong> США, Германия, Нидерланды; протокол OpenVPN. Сервер выбирается при покупке в боте, смена региона — в кабинете.</li>
+        <li><strong>Оплата.</strong> Банковская карта РФ или СБП на странице ЮKassa. Автопродления нет: каждый следующий период вы продлеваете вручную.</li>
+        <li><strong>Возврат.</strong> Если сервис не работает по нашей вине и мы не смогли решить проблему, напишите в поддержку — вернём деньги за неиспользованный период. Подробности — в разделе <a href="/terms">«Условия»</a>.</li>
+        <li><strong>Поддержка.</strong> <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a> в Telegram; телефон и WhatsApp не поддерживаются.</li>
+      </ul>
+      <div class="callout"><strong>Реферальная программа.</strong> Приглашённый друг получает −10% на первый платёж, а пригласивший — 100 ₽ на бонусный счёт после оплаты друга. Бонусы можно тратить только на подписку; вывода нет.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="prices">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Тарифы</p>
+      <h2>Цена за одно устройство</h2>
+      <p>Чем длиннее период, тем ниже стоимость дня. Нажмите на карточку, чтобы оформить тариф в Telegram-боте.</p>
+    </div>
+    {% include "_site_prices.html" %}
+    <p class="section-tail">Для двух устройств действует скидка 10%, для трёх — 15%. Подробнее — на странице <a href="/tariffs">тарифов</a>.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Кабинет и другие платформы</h2>
+      <p>После подключения пригодится кабинет <a href="/login">utilio.cc/login</a>: вход по почте или через Telegram, там видны подписки, можно сменить регион и повторно скачать конфигурацию. Маршруты настраиваются отдельно — в Telegram Mini App @ConfigurateYourOVPN_bot, редактор открывается из кабинета.</p>
+      <p>Если помимо телефона нужен компьютер, посмотрите инструкции для <a href="/vpn-dlya-windows">Windows</a> и <a href="/vpn-dlya-macos">macOS</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Если приложение или клиент не подключается</h2>
+      <p>Начните с простых проверок:</p>
+      <ul class="checklist">
+        <li>В приложении Utilio вы вошли тем же Telegram-аккаунтом, что и подписка; если показывался код, он введён в чате с ботом.</li>
+        <li>В OpenVPN Connect импортирован свежий файл <code>.ovpn</code> из бота, а не старая копия.</li>
+        <li>Срок подписки ещё действует — его видно в <a href="/login">кабинете</a>.</li>
+      </ul>
+      <p>Если не помогло, напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>, укажите модель телефона и версию Android, приложите скриншот ошибки. Телефон и WhatsApp не поддерживаются — помощь оказываем только в Telegram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>Android: коротко о главном</h2>
+    </div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Установите и проверьте</h2>
+        <p class="cta-band__text">7 дней бесплатно на одно устройство, карта не нужна. Начните с бота, затем выберите приложение или OpenVPN Connect.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Открыть @free1vpnbot</a>
+        <a class="btn btn-ghost btn-lg" href="/how-to">Все инструкции</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -2013,26 +2013,78 @@ SITE_PAGES: dict[str, dict[str, str]] = {
         "path": "/",
         "title": "Utilio — VPN на 7 дней бесплатно, без карты",
         "description": "VPN в Telegram: 7 дней бесплатно, без карты. Серверы в США, Германии и Нидерландах. Оплата картой РФ или СБП, до трёх устройств, OpenVPN.",  # noqa: E501
+        "priority": "1.0",
+        "lastmod": "2026-12-28",
     },
     "tariffs": {
         "path": "/tariffs",
         "title": "Тарифы VPN — от 3,6 ₽ в день | Utilio",
         "description": "Тарифы Utilio VPN: 30 дней — 140 ₽, 90 — 400 ₽, 180 — 750 ₽, 360 — 1 300 ₽. Скидки за комплект устройств до 15%, оплата картой или СБП.",  # noqa: E501
+        "priority": "0.9",
+        "lastmod": "2026-12-17",
     },
     "howto": {
         "path": "/how-to",
         "title": "Как подключить VPN на iPhone, Android, Windows и macOS | Utilio",
         "description": "Пошаговая инструкция: как получить конфигурацию в Telegram и подключить VPN через OpenVPN Connect на iPhone, Android, Windows или macOS.",  # noqa: E501
+        "priority": "0.8",
+        "lastmod": "2026-12-28",
     },
     "faq": {
         "path": "/faq",
         "title": "Вопросы и ответы о VPN Utilio",
         "description": "Ответы на вопросы о тарифах, бесплатном периоде, оплате, устройствах и подключении VPN Utilio.",  # noqa: E501
+        "priority": "0.7",
+        "lastmod": "2026-12-17",
     },
     "about": {
         "path": "/about",
         "title": "О сервисе Utilio — VPN в Telegram",
         "description": "Utilio — независимый VPN-сервис: подключение через Telegram-бота и кабинет utilio.cc, три региона, OpenVPN, поддержка.",  # noqa: E501
+        "priority": "0.6",
+        "lastmod": "2026-12-17",
+    },
+    "iphone": {
+        "path": "/vpn-dlya-iphone",
+        "title": "VPN для iPhone и iPad: OpenVPN Connect, 7 дней | Utilio",
+        "description": "VPN для iPhone и iPad: 7 дней бесплатно на одно устройство без карты. Конфигурация из Telegram-бота открывается в OpenVPN Connect.",  # noqa: E501
+        "priority": "0.8",
+        "lastmod": "2026-12-28",
+    },
+    "android": {
+        "path": "/vpn-dlya-android",
+        "title": "VPN для Android: приложение или OpenVPN Connect | Utilio",
+        "description": "VPN для Android: своё приложение с APK со страницы /app или OpenVPN Connect из Google Play. 7 дней бесплатно, без карты, тарифы от 140 ₽.",  # noqa: E501
+        "priority": "0.8",
+        "lastmod": "2026-12-28",
+    },
+    "windows": {
+        "path": "/vpn-dlya-windows",
+        "title": "VPN для Windows 10 и 11: OpenVPN Connect, 7 дней | Utilio",
+        "description": "VPN для Windows 10 и 11: установите OpenVPN Connect, импортируйте .ovpn из Telegram-бота. Первые 7 дней бесплатно, карта не нужна.",  # noqa: E501
+        "priority": "0.8",
+        "lastmod": "2026-12-28",
+    },
+    "macos": {
+        "path": "/vpn-dlya-macos",
+        "title": "VPN для macOS: Tunnelblick и OpenVPN Connect | Utilio",
+        "description": "VPN для Mac: Tunnelblick или OpenVPN Connect и конфигурация из Telegram-бота. 7 дней бесплатно на одно устройство, без карты.",  # noqa: E501
+        "priority": "0.7",
+        "lastmod": "2026-12-28",
+    },
+    "telegram": {
+        "path": "/vpn-v-telegram",
+        "title": "VPN в Telegram: бот @free1vpnbot, 7 дней бесплатно | Utilio",
+        "description": "VPN в Telegram через @free1vpnbot: конфигурация .ovpn в чате, 7 дней бесплатно без карты, регионы США, Германия и Нидерланды, тарифы от 140 ₽.",  # noqa: E501
+        "priority": "0.8",
+        "lastmod": "2026-12-28",
+    },
+    "no_card": {
+        "path": "/vpn-bez-karty",
+        "title": "VPN без карты: 7 дней бесплатно, без списаний | Utilio",
+        "description": "VPN без карты: 7 дней бесплатно на одно устройство. По окончании доступа списаний нет, тарифы от 140 ₽ — оплата картой РФ или СБП.",  # noqa: E501
+        "priority": "0.8",
+        "lastmod": "2026-12-28",
     },
 }
 
@@ -2101,6 +2153,167 @@ SITE_FAQ: list[dict[str, str]] = [
 # На главной — шесть самых частых вопросов; на тарифах — про оплату и цену.
 SITE_HOME_FAQ = [SITE_FAQ[i] for i in (0, 1, 3, 5, 8, 10)]
 SITE_TARIFF_FAQ = [SITE_FAQ[i] for i in (0, 2, 3, 4, 8, 10)]
+
+# FAQ посадочных страниц про устройства и Telegram. Заполняется после ревью
+# текстов; до тех пор страница получает пустой блок (вопросов не видно).
+SITE_LANDING_FAQ: dict[str, list[dict[str, str]]] = {
+    "iphone": [
+        {
+            "q": "Какое приложение нужно для VPN на iPhone?",
+            "a": "OpenVPN Connect из App Store: своего приложения для iOS у Utilio нет. Конфигурацию .ovpn бот пришлёт в Telegram вместе с короткой инструкцией.",  # noqa: E501
+        },
+        {
+            "q": "Можно ли поставить VPN на iPhone бесплатно?",
+            "a": "Да: активируйте 7 дней бесплатно в боте @free1vpnbot, карта для этого не нужна. Конфигурацию откройте в OpenVPN Connect из App Store.",  # noqa: E501
+        },
+        {
+            "q": "Как импортировать профиль в OpenVPN Connect?",
+            "a": "Нажмите «⚡ Открыть в OpenVPN Connect» под сообщением бота — клиент скачает файл и предложит его импортировать. Если кнопка не сработала, сохраните .ovpn в «Файлы» и добавьте его через «+» и «File / Файл».",  # noqa: E501
+        },
+        {
+            "q": "Подходит ли инструкция для iPad?",
+            "a": "Да, порядок для iPad такой же: OpenVPN Connect из App Store и файл .ovpn из бота.",  # noqa: E501
+        },
+        {
+            "q": "Сколько стоит VPN для iPhone после пробного периода?",
+            "a": "За одно устройство: 30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽. Автопродления нет, каждый период продлевается вручную.",  # noqa: E501
+        },
+        {
+            "q": "Что делать, если профиль не появляется в OpenVPN Connect?",
+            "a": "Проверьте, что файл сохранён с расширением .ovpn, и повторите импорт через «+» и «File / Файл». Если не помогло, напишите в @FreeVPNHelp_bot и приложите скриншот экрана.",  # noqa: E501
+        },
+    ],
+    "android": [
+        {
+            "q": "Как скачать VPN для Android?",
+            "a": "Наше приложение в виде APK лежит на странице utilio.cc/app. Второй вариант — OpenVPN Connect из Google Play и файл .ovpn из Telegram-бота.",  # noqa: E501
+        },
+        {
+            "q": "Можно ли скачать VPN для андроид бесплатно?",
+            "a": "Да, приложение доступно на utilio.cc/app, а первые 7 дней в сервисе бесплатны и не требуют карты.",  # noqa: E501
+        },
+        {
+            "q": "Какие версии Android поддерживаются?",
+            "a": "Наше приложение работает на Android 8.0 и новее.",
+        },
+        {
+            "q": "Как войти в приложение Utilio на Android?",
+            "a": "Войдите тем же Telegram-аккаунтом, что и подписка. Если приложение покажет код, введите его в чате с ботом.",  # noqa: E501
+        },
+        {
+            "q": "Можно ли подключиться без нашего приложения?",
+            "a": "Да: установите OpenVPN Connect из Google Play, импортируйте файл .ovpn из бота и включите соединение.",  # noqa: E501
+        },
+        {
+            "q": "Сколько устройств можно подключить по одному тарифу?",
+            "a": "Один тариф рассчитан на одно устройство. В одном аккаунте можно взять до трёх устройств: комплект из двух — со скидкой 10%, из трёх — 15%.",  # noqa: E501
+        },
+    ],
+    "windows": [
+        {
+            "q": "Какой клиент нужен для VPN на Windows 10 и 11?",
+            "a": "OpenVPN Connect для Windows с официального сайта openvpn.net. Конфигурацию .ovpn бот пришлёт в Telegram.",  # noqa: E501
+        },
+        {
+            "q": "Как установить OpenVPN для Windows?",
+            "a": "Скачайте OpenVPN Connect с openvpn.net и запустите установку. Затем импортируйте файл .ovpn из бота: Import Profile / File → Add → Connect.",  # noqa: E501
+        },
+        {
+            "q": "Есть ли GIF-инструкция для Windows?",
+            "a": "Да, короткая GIF-инструкция опубликована на сайте: utilio.cc/media/openvpn-windows-real-steps-16x9.gif.",  # noqa: E501
+        },
+        {
+            "q": "Нужна ли карта для бесплатного периода на Windows?",
+            "a": "Нет. Пробный период на 7 дней действует на одно устройство, карта понадобится только для платного тарифа.",  # noqa: E501
+        },
+        {
+            "q": "Что делать, если OpenVPN Connect не подключается?",
+            "a": "Проверьте, что срок подписки ещё действует, — его видно в кабинете utilio.cc. Если это не помогло, напишите в @FreeVPNHelp_bot и приложите скриншот ошибки.",  # noqa: E501
+        },
+        {
+            "q": "Сколько стоит VPN для Windows?",
+            "a": "Первые 7 дней бесплатны, карта для них не нужна. Дальше за одно устройство: 30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽.",  # noqa: E501
+        },
+    ],
+    "macos": [
+        {
+            "q": "Что выбрать для Mac: Tunnelblick или OpenVPN Connect?",
+            "a": "Подойдёт любой из двух клиентов. Оба открывают один и тот же файл .ovpn из Telegram-бота.",  # noqa: E501
+        },
+        {
+            "q": "Где скачать Tunnelblick?",
+            "a": "На официальном сайте tunnelblick.net. После установки дважды кликните по файлу .ovpn — Tunnelblick импортирует конфигурацию.",  # noqa: E501
+        },
+        {
+            "q": "Почему Tunnelblick просит пароль администратора?",
+            "a": "При импорте конфигурации Tunnelblick может запросить пароль администратора — введите его, чтобы завершить установку.",  # noqa: E501
+        },
+        {
+            "q": "Как настроить VPN для мак?",
+            "a": "Установите Tunnelblick с tunnelblick.net или OpenVPN Connect, затем откройте файл .ovpn из Telegram-бота. Порядок одинаков для MacBook и iMac.",  # noqa: E501
+        },
+        {
+            "q": "Есть ли отдельное приложение Utilio для macOS?",
+            "a": "Нет, на Mac используется Tunnelblick или OpenVPN Connect. Своё приложение у Utilio есть только для Android.",  # noqa: E501
+        },
+        {
+            "q": "Сколько стоит VPN для Mac?",
+            "a": "Первые 7 дней бесплатны на одно устройство и без карты. Тарифы: 30 дней — 140 ₽, 90 — 400 ₽, 180 — 750 ₽, 360 — 1 300 ₽.",  # noqa: E501
+        },
+    ],
+    "telegram": [
+        {
+            "q": "Как найти бота Utilio в Telegram?",
+            "a": "Бот называется @free1vpnbot; ссылка на него есть на сайте utilio.cc. Это основной вход в сервис.",  # noqa: E501
+        },
+        {
+            "q": "Что бот присылает в чат?",
+            "a": "После выбора сервера бот присылает файл .ovpn, короткую инструкцию и кнопку «⚡ Открыть в OpenVPN Connect». В кабинете конфигурацию можно скачать повторно.",  # noqa: E501
+        },
+        {
+            "q": "Обязательно ли заводить кабинет на utilio.cc?",
+            "a": "Нет, для старта достаточно бота. Кабинет на utilio.cc — необязательный второй вход по почте или через Telegram: там подписки, смена региона и повторное скачивание конфигурации.",  # noqa: E501
+        },
+        {
+            "q": "Как работает VPN через Telegram?",
+            "a": "Откройте бота @free1vpnbot, нажмите «7 дней бесплатно» и выберите сервер. Бот пришлёт конфигурацию .ovpn, которую нужно открыть в OpenVPN-клиенте.",  # noqa: E501
+        },
+        {
+            "q": "Какие тарифы доступны в боте?",
+            "a": "За одно устройство: 30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽. Комплект из двух устройств даёт −10%, из трёх — −15%.",  # noqa: E501
+        },
+        {
+            "q": "Где настроить маршруты VPN?",
+            "a": "Маршруты определяют, какие адреса идут через VPN, а какие открываются напрямую. Редактор работает в Telegram Mini App @ConfigurateYourOVPN_bot, войти в него можно из кабинета.",  # noqa: E501
+        },
+    ],
+    "no_card": [
+        {
+            "q": "Нужна ли карта для бесплатного VPN?",
+            "a": "Нет. Пробный период — 7 дней на одно устройство — активируется без банковской карты.",  # noqa: E501
+        },
+        {
+            "q": "Что произойдёт через 7 дней?",
+            "a": "Доступ просто остановится. Автоматических списаний нет, отменять ничего не нужно.",  # noqa: E501
+        },
+        {
+            "q": "Как продолжить после пробного периода?",
+            "a": "Оформить платный тариф вручную в боте или в кабинете. Оплата проходит на странице ЮKassa картой РФ или через СБП.",  # noqa: E501
+        },
+        {
+            "q": "Сколько стоит платный период?",
+            "a": "За одно устройство: 30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽. Комплекты: два устройства — −10%, три — −15%.",  # noqa: E501
+        },
+        {
+            "q": "Можно ли получить возврат, если VPN не работает?",
+            "a": "Да, если сервис не работает по нашей вине и мы не смогли решить проблему. Напишите в @FreeVPNHelp_bot — вернём деньги за неиспользованный период.",  # noqa: E501
+        },
+        {
+            "q": "Есть ли пробный период на несколько устройств?",
+            "a": "Нет, 7 бесплатных дней действуют на одно устройство. Дополнительные устройства подключаются в рамках платного комплекта со скидкой.",  # noqa: E501
+        },
+    ],
+}
 
 
 def _site_tariffs() -> list[dict[str, object]]:
@@ -2189,7 +2402,7 @@ def _site_jsonld(
                 ],
             }
         )
-    if page in ("home", "faq"):
+    if faq:
         graph.append(
             {
                 "@type": "FAQPage",
@@ -2259,14 +2472,7 @@ def render_site(page: str, public_base: str = "") -> str:
     meta = SITE_PAGES[page]
     origin = (public_base or SITE_ORIGIN).rstrip("/")
     tariffs = _site_tariffs()
-    if page == "home":
-        faq = SITE_HOME_FAQ
-    elif page == "tariffs":
-        faq = SITE_TARIFF_FAQ
-    elif page == "faq":
-        faq = SITE_FAQ
-    else:
-        faq = []
+    faq = _site_faq(page)
     template = _ENV.get_template(f"site_{page}.html")
     return template.render(
         **_base_context(),
@@ -2282,10 +2488,19 @@ def render_site(page: str, public_base: str = "") -> str:
         tariffs=tariffs,
         bundles=_site_bundles(),
         faq_items=faq,
-        jsonld_home=_site_jsonld("home", origin, tariffs, SITE_HOME_FAQ),
-        jsonld_tariffs=_site_jsonld("tariffs", origin, tariffs, SITE_TARIFF_FAQ),
-        jsonld_faq=_site_jsonld("faq", origin, tariffs, SITE_FAQ),
+        jsonld_page=_site_jsonld(page, origin, tariffs, faq),
     )
+
+
+def _site_faq(page: str) -> list[dict[str, str]]:
+    """Вопросы-ответы для JSON-LD и блока FAQ конкретной публичной страницы."""
+    if page == "home":
+        return SITE_HOME_FAQ
+    if page == "tariffs":
+        return SITE_TARIFF_FAQ
+    if page == "faq":
+        return SITE_FAQ
+    return SITE_LANDING_FAQ.get(page, [])
 
 
 # ---------------------------------------------------------------------------

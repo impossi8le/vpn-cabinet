@@ -1,0 +1,142 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">Бесплатный период</p>
+    <h1>VPN без карты: 7 дней бесплатно на одно устройство</h1>
+    <p class="lead">Пробный период Utilio — 7 дней на одно устройство, банковская карта для старта не нужна. Доступ включается после выбора сервера в Telegram-боте и сам останавливается по окончании срока.</p>
+  </div>
+</section>
+
+<section class="section section--tight" id="how">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Как получить 7 дней</p>
+      <h2>Бесплатный VPN без карты: четыре шага</h2>
+      <p>Понадобятся Telegram и OpenVPN-клиент для вашего устройства. Пробный период без карты действует на одно устройство.</p>
+    </div>
+    <ol class="steps">
+      <li class="steps__item"><span class="steps__num">01</span><h3 class="steps__title">Нажмите «7 дней бесплатно»</h3><p class="steps__text">Откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a> и выберите бесплатный период. VPN на 7 дней бесплатно действует на одно устройство, карта не нужна.</p></li>
+      <li class="steps__item"><span class="steps__num">02</span><h3 class="steps__title">Выберите регион</h3><p class="steps__text">США, Германия или Нидерланды. Сервер выбирается в боте, сменить регион позже можно в кабинете.</p></li>
+      <li class="steps__item"><span class="steps__num">03</span><h3 class="steps__title">Получите конфигурацию</h3><p class="steps__text">Бот пришлёт файл <code>.ovpn</code>, короткую инструкцию и кнопку «⚡ Открыть в OpenVPN Connect».</p></li>
+      <li class="steps__item"><span class="steps__num">04</span><h3 class="steps__title">Подключитесь</h3><p class="steps__text">На iPhone, iPad, Windows и macOS — OpenVPN Connect, на macOS также Tunnelblick. На Android — наше приложение с APK со <a href="{{ android_url }}" rel="noopener" target="_blank">страницы /app</a> или OpenVPN Connect.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="after">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">После пробного периода</p>
+      <h2>Что происходит через 7 дней</h2>
+      <p>Ничего отменять не нужно и ничего не спишется: доступ просто останавливается.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature"><p class="feature__kicker">01 / ДОСТУП</p><h3>Останавливается сам</h3><p>По окончании 7 дней доступ останавливается. Автоматических списаний нет, отменять подписку не нужно.</p></article>
+      <article class="feature"><p class="feature__kicker">02 / КАРТА</p><h3>Только для платного тарифа</h3><p>Банковская карта понадобится, только если вы решите продолжить с платным периодом. Для пробного она не нужна.</p></article>
+      <article class="feature"><p class="feature__kicker">03 / ПРОДЛЕНИЕ</p><h3>Вручную</h3><p>Следующий период вы продлеваете сами — в боте или в кабинете. Автопродления нет.</p></article>
+      <article class="feature"><p class="feature__kicker">04 / ОПЛАТА</p><h3>Карта РФ или СБП</h3><p>Оплата проходит на странице ЮKassa: банковская карта РФ или СБП.</p></article>
+      <article class="feature"><p class="feature__kicker">05 / ВОЗВРАТ</p><h3>Если проблема на нашей стороне</h3><p>Если сервис не работает по нашей вине и мы не смогли решить проблему, напишите в поддержку — вернём деньги за неиспользованный период.</p></article>
+      <article class="feature"><p class="feature__kicker">06 / ПОДДЕРЖКА</p><h3>@FreeVPNHelp_bot</h3><p>Поддержка работает в Telegram: <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>. Телефон и WhatsApp не поддерживаются.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="prices">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Тарифы</p>
+      <h2>Если решите продолжить</h2>
+      <p>Цены за одно устройство. Тариф оформляется в боте, оплата — на странице ЮKassa.</p>
+    </div>
+    {% include "_site_prices.html" %}
+    <p class="section-tail">30 дней — 140 ₽, 90 — 400 ₽, 180 — 750 ₽, 360 — 1 300 ₽. Оплата картой РФ или через СБП; автопродления нет.</p>
+  </div>
+</section>
+
+<section class="section section--tight" id="bundles">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Комплекты</p>
+      <h2>Два или три устройства со скидкой</h2>
+      <p>Один аккаунт — до трёх устройств. Чем больше устройств в комплекте, тем выше скидка.</p>
+    </div>
+    <div class="bundle-grid">
+      {% for b in bundles %}{% if b.devices > 1 %}
+      <div class="bundle">
+        <div class="bundle__n">{{ b.devices }} устройства · −{{ b.discount }}%</div>
+        <div class="bundle__title">{{ b.price }} ₽</div>
+        <p class="bundle__note">на 30 дней · {{ b.per_device }} ₽ за устройство</p>
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+    <p class="section-tail">Пример для тарифа на 30 дней. Для других сроков действует та же скидка за комплект: два устройства — −10%, три — −15%.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Кабинет, маршруты и приглашение друзей</h2>
+      <p>Если решите продолжить, управлять подпиской поможет кабинет <a href="/login">utilio.cc/login</a>: вход по почте или через Telegram, смена региона, повторное скачивание конфигурации. Маршруты настраиваются в Telegram Mini App @ConfigurateYourOVPN_bot, редактор открывается из кабинета.</p>
+      <p>В боте есть реферальная программа. Друг, приглашённый по вашей ссылке, получает −10% на первый платёж, а вам после его оплаты начисляется 100 ₽ на бонусный счёт — с холдом 7 дней. Бонусы можно тратить только на подписку; вывода нет.</p>
+      <p>Условия оказания услуг — в разделе <a href="/terms">«Условия»</a>, а инструкции для других устройств — на страницах <a href="/vpn-dlya-iphone">«VPN для iPhone»</a> и <a href="/vpn-dlya-android">«VPN для Android»</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Перед стартом</h2>
+      <p>Пробный период не требует банковской карты и не превращается в платную подписку автоматически. Чтобы начать, достаточно Telegram-аккаунта и OpenVPN-клиента: на iPhone и iPad это OpenVPN Connect, на Windows — OpenVPN Connect, на macOS — Tunnelblick или OpenVPN Connect, на Android — наше приложение или OpenVPN Connect.</p>
+      <p>Файл <code>.ovpn</code> приходит в чат вместе с инструкцией. Если он потеряется, конфигурацию можно скачать повторно в кабинете — вход по почте или через Telegram. Когда 7 дней закончатся, доступ остановится; чтобы продолжить, оформите платный тариф вручную в боте или в кабинете.</p>
+      <p>Оплата платного периода проходит на странице ЮKassa банковской картой РФ или через СБП. Автопродления нет: каждый следующий период вы продлеваете сами, а до этого момента никаких списаний не происходит.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Если бесплатный доступ не подключается</h2>
+      <p>Проверьте по порядку:</p>
+      <ul class="checklist">
+        <li>Файл <code>.ovpn</code> открыт в OpenVPN Connect или в нашем приложении для Android, а не просто сохранён в файлах.</li>
+        <li>В <a href="/login">кабинете</a> видно, что пробный период ещё активен.</li>
+        <li>Попробуйте другой регион: США, Германия и Нидерланды доступны в боте и в кабинете.</li>
+      </ul>
+      <p>Если не помогло, напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>, укажите устройство и приложите скриншот ошибки. Поддержка работает в Telegram; телефон и WhatsApp не поддерживаются.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>Бесплатный период: коротко о главном</h2>
+    </div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Начните с бесплатной недели</h2>
+        <p class="cta-band__text">Карта не нужна: 7 дней на одно устройство. Продление — только вручную, автоматических списаний нет.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Открыть @free1vpnbot</a>
+        <a class="btn btn-ghost btn-lg" href="/tariffs">Посмотреть тарифы</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

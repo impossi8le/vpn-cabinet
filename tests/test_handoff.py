@@ -566,7 +566,6 @@ def test_robots_disallows_handoff_paths_and_keeps_existing_rules() -> None:
     for rule in (
         "Disallow: /h/",
         "Disallow: /a/",
-        "Disallow: /login",
         "Disallow: /subscriptions",
         "Disallow: /connect",
         "Disallow: /go",
@@ -574,3 +573,5 @@ def test_robots_disallows_handoff_paths_and_keeps_existing_rules() -> None:
         "Sitemap: https://utilio.cc/sitemap.xml",
     ):
         assert rule in rules
+    # Страницы входа закрыты meta noindex, поэтому краулеру нужно их видеть.
+    assert "Disallow: /login" not in rules

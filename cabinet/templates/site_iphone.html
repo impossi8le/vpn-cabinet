@@ -1,0 +1,165 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">iPhone и iPad</p>
+    <h1>VPN для iPhone и iPad: подключение через OpenVPN Connect</h1>
+    <p class="lead">Utilio — VPN в Telegram: конфигурация приходит в чат с ботом и открывается в OpenVPN Connect. Первые 7 дней на одно устройство бесплатны, банковская карта для старта не нужна.</p>
+  </div>
+</section>
+
+<section class="section section--tight" id="how">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Как подключить</p>
+      <h2>Четыре шага на iPhone</h2>
+      <p>Понадобятся Telegram и приложение OpenVPN Connect из App Store. Порядок одинаков для iPhone и iPad, поэтому инструкция подходит и для айфона, и для планшета.</p>
+    </div>
+    <ol class="steps">
+      <li class="steps__item">
+        <span class="steps__num">01</span>
+        <h3 class="steps__title">Получите конфигурацию</h3>
+        <p class="steps__text">Откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a>, нажмите «7 дней бесплатно» и выберите сервер: США, Германия или Нидерланды. Бот пришлёт файл <code>.ovpn</code>, короткую инструкцию и кнопку импорта.</p>
+      </li>
+      <li class="steps__item">
+        <span class="steps__num">02</span>
+        <h3 class="steps__title">Установите OpenVPN Connect</h3>
+        <p class="steps__text">Скачайте <a href="https://apps.apple.com/ru/app/openvpn-connect/id590379981" rel="noopener" target="_blank">OpenVPN Connect</a> из App Store. Своего приложения для iOS у Utilio нет — на iPhone и iPad используется этот клиент.</p>
+      </li>
+      <li class="steps__item">
+        <span class="steps__num">03</span>
+        <h3 class="steps__title">Нажмите кнопку в чате</h3>
+        <p class="steps__text">Под сообщением с профилем нажмите <strong>«⚡ Открыть в OpenVPN Connect»</strong>. Клиент скачает файл и предложит импортировать — подтвердите импорт.</p>
+      </li>
+      <li class="steps__item">
+        <span class="steps__num">04</span>
+        <h3 class="steps__title">Включите соединение</h3>
+        <p class="steps__text">Вернитесь в OpenVPN Connect и включите переключатель рядом с появившимся профилем.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--tight" id="manual">
+  <div class="site-wrap">
+    <article class="device">
+      <div class="device__head"><h2>Импорт .ovpn вручную</h2><span class="device__tag">если кнопка не сработала</span></div>
+      <ol>
+        <li>В чате с ботом нажмите на файл <code>.ovpn</code> и сохраните его в приложение «Файлы».</li>
+        <li>Откройте OpenVPN Connect и нажмите «+».</li>
+        <li>Выберите «File / Файл» и укажите сохранённый файл в «Файлах».</li>
+        <li>Нажмите «Add», затем включите созданный профиль.</li>
+      </ol>
+      <p class="note">Если профиль не появляется в списке, проверьте, что файл сохранён с расширением <code>.ovpn</code>, и повторите импорт.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section section--tight" id="prices">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Стоимость</p>
+      <h2>Тарифы для одного устройства</h2>
+      <p>Тариф оформляется в боте. Первые 7 дней бесплатны, а платный период вы подключаете только тогда, когда он действительно нужен.</p>
+    </div>
+    {% include "_site_prices.html" %}
+    <p class="section-tail">30 дней — 140 ₽, 90 дней — 400 ₽, 180 дней — 750 ₽, 360 дней — 1 300 ₽. Комплект из двух устройств — скидка 10%, из трёх — 15%. Все варианты собраны на странице <a href="/tariffs">тарифов</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="terms">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Условия</p>
+      <h2>Что входит в сервис</h2>
+    </div>
+    <div class="feature-grid">
+      <article class="feature">
+        <p class="feature__kicker">01 / ПРОБНЫЙ ПЕРИОД</p>
+        <h3>7 дней без карты</h3>
+        <p>Бесплатный период действует на одно устройство. Банковская карта для него не нужна: когда срок закончится, доступ просто остановится, автоматических списаний нет.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">02 / РЕГИОНЫ</p>
+        <h3>США, Германия, Нидерланды</h3>
+        <p>Сервер выбирается при покупке в боте. Позже регион можно сменить в кабинете <a href="/login">utilio.cc</a>.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">03 / ПРОТОКОЛ</p>
+        <h3>OpenVPN</h3>
+        <p>Конфигурация <code>.ovpn</code> открывается в OpenVPN Connect. На iPhone и iPad это единственный нужный клиент.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">04 / ОПЛАТА</p>
+        <h3>Карта РФ или СБП</h3>
+        <p>Оплата проходит на странице ЮKassa. Автопродления нет: следующий период вы продлеваете вручную — в боте или в кабинете.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">05 / ВОЗВРАТ</p>
+        <h3>Если проблема на нашей стороне</h3>
+        <p>Когда сервис не работает по нашей вине и мы не смогли помочь, напишите в поддержку — вернём деньги за неиспользованный период. Условия — в разделе <a href="/terms">«Условия»</a>.</p>
+      </article>
+      <article class="feature">
+        <p class="feature__kicker">06 / ПОДДЕРЖКА</p>
+        <h3>@FreeVPNHelp_bot</h3>
+        <p>Вопросы по подключению решаем в Telegram: <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>. Телефон и WhatsApp не поддерживаются.</p>
+      </article>
+    </div>
+    <div class="callout"><strong>Пригласите друга.</strong> Он получит −10% на первый платёж, а вы — 100 ₽ на бонусный счёт после его оплаты. Бонусы тратятся только на подписку, вывести их деньгами нельзя.</div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Кабинет и другие устройства</h2>
+      <p>Кабинет на <a href="/login">utilio.cc/login</a> — необязательное дополнение к боту. Войти можно по почте или через Telegram: там видны подписки, можно сменить регион и повторно скачать конфигурацию. Маршруты настраиваются в Telegram Mini App @ConfigurateYourOVPN_bot — редактор открывается из кабинета, у него отдельный вход.</p>
+      <p>Если VPN понадобится на втором устройстве, загляните в инструкции для <a href="/vpn-dlya-android">Android</a> и <a href="/vpn-dlya-windows">Windows</a>: там свои шаги, но конфигурация приходит из того же бота.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Если не подключается</h2>
+      <p>Перед обращением в поддержку проверьте три вещи — это экономит время. Чаще всего дело в файле, сроке подписки или выбранном регионе.</p>
+      <ul class="checklist">
+        <li>Файл <code>.ovpn</code> открыт именно в OpenVPN Connect, а не просто сохранён в «Файлах».</li>
+        <li>Срок подписки ещё действует — его видно в <a href="/login">кабинете</a>.</li>
+        <li>Попробуйте другой регион: США, Германия и Нидерланды доступны в боте и в кабинете.</li>
+      </ul>
+      <p>Если профиль не появляется в списке или соединение не устанавливается, напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a> и приложите скриншот ошибки из OpenVPN Connect. Если файл потерялся, скачайте конфигурацию повторно в кабинете. Поддержка работает в Telegram; телефон и WhatsApp не поддерживаются.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>iPhone и iPad: коротко</h2>
+    </div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Проверьте на своём iPhone</h2>
+        <p class="cta-band__text">7 дней бесплатно, одно устройство, карта не нужна. Понадобятся Telegram и OpenVPN Connect.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Получить конфигурацию</a>
+        <a class="btn btn-ghost btn-lg" href="/how-to">Все инструкции</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

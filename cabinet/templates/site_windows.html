@@ -1,0 +1,139 @@
+{% extends "site_base.html" %}
+{% block content %}
+<section class="page-head">
+  <div class="site-wrap">
+    <p class="eyebrow">Windows 10 и 11</p>
+    <h1>VPN для Windows 10 и 11: подключение через OpenVPN Connect</h1>
+    <p class="lead">Utilio — VPN в Telegram. На компьютере с Windows 10 или Windows 11 установите OpenVPN Connect, импортируйте файл .ovpn из бота и нажмите Connect. Первые 7 дней бесплатны, карта для них не нужна.</p>
+    <ul class="device-nav" aria-label="Разделы страницы">
+      <li><a href="#how">Шаги</a></li>
+      <li><a href="#import">Импорт .ovpn</a></li>
+      <li><a href="#gif">GIF-инструкция</a></li>
+      <li><a href="#prices">Тарифы</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--tight" id="how">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Как подключить</p>
+      <h2>OpenVPN для Windows: четыре шага</h2>
+      <p>Всё, что нужно, — Telegram, OpenVPN Connect и файл конфигурации из бота.</p>
+    </div>
+    <ol class="steps">
+      <li class="steps__item"><span class="steps__num">01</span><h3 class="steps__title">Установите OpenVPN Connect</h3><p class="steps__text">Скачайте <a href="https://openvpn.net/client/" rel="noopener" target="_blank">OpenVPN Connect для Windows</a> с официального сайта openvpn.net и запустите установку.</p></li>
+      <li class="steps__item"><span class="steps__num">02</span><h3 class="steps__title">Получите файл .ovpn</h3><p class="steps__text">В Telegram откройте <a href="{{ bot_url }}" rel="noopener">@free1vpnbot</a>, нажмите «7 дней бесплатно», выберите сервер (США, Германия или Нидерланды) и сохраните файл <code>.ovpn</code> из сообщения бота на компьютер.</p></li>
+      <li class="steps__item"><span class="steps__num">03</span><h3 class="steps__title">Импортируйте профиль</h3><p class="steps__text">В OpenVPN Connect выберите <strong>Import Profile / File</strong>, укажите файл <code>.ovpn</code> и нажмите <strong>Add</strong>.</p></li>
+      <li class="steps__item"><span class="steps__num">04</span><h3 class="steps__title">Нажмите Connect</h3><p class="steps__text">Профиль появится в списке. Нажмите <strong>Connect</strong> — соединение установится.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--tight" id="import">
+  <div class="site-wrap">
+    <article class="device">
+      <div class="device__head"><h2>Импорт .ovpn вручную</h2><span class="device__tag">Windows 10 · Windows 11</span></div>
+      <ol>
+        <li>Скачайте файл <code>.ovpn</code> из чата с ботом на компьютер. В Telegram Desktop удобно нажать на файл правой кнопкой и выбрать «Сохранить как».</li>
+        <li>Откройте OpenVPN Connect и выберите <strong>Import Profile / File</strong>.</li>
+        <li>Укажите сохранённый файл и нажмите <strong>Add</strong>.</li>
+        <li>Нажмите <strong>Connect</strong> рядом с профилем.</li>
+      </ol>
+      <p class="note">Инструкция подходит и для Windows 10, и для Windows 11. Если соединение не устанавливается, проверьте срок подписки в <a href="/login">кабинете</a> и попробуйте другой регион. На телефоне порядок похож: есть отдельные страницы для <a href="/vpn-dlya-iphone">iPhone</a> и <a href="/vpn-dlya-android">Android</a>.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Что понадобится на Windows</h2>
+      <p>Инструкция рассчитана на Windows 10 и Windows 11. Понадобятся три вещи: Telegram, установленный OpenVPN Connect и файл <code>.ovpn</code>, который бот присылает после выбора сервера. Отдельное приложение Utilio для Windows не нужно — подключение идёт через OpenVPN Connect.</p>
+      <p>Если на компьютере уже стоит другой OpenVPN-клиент, для этой инструкции всё равно используйте OpenVPN Connect: в нём шаги и кнопки совпадают с описанными выше. Желательно сохранить файл в отдельную папку, чтобы не искать его при следующем подключении.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" id="gif">
+  <div class="site-wrap">
+    <div class="callout"><strong>Короткая GIF-инструкция.</strong> Если удобнее смотреть, а не читать, откройте <a href="https://utilio.cc/media/openvpn-windows-real-steps-16x9.gif" rel="noopener" target="_blank">GIF-инструкцию для Windows</a> — она дополняет шаги выше.</div>
+  </div>
+</section>
+
+<section class="section section--tight" id="prices">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Тарифы</p>
+      <h2>Сколько стоит VPN для Windows</h2>
+      <p>Цена указана за одно устройство. Первые 7 дней — бесплатно, тариф оформляется в боте.</p>
+    </div>
+    {% include "_site_prices.html" %}
+    <p class="section-tail">Комплект из двух устройств — скидка 10%, из трёх — 15%. Сравнить варианты можно на странице <a href="/tariffs">тарифов</a>.</p>
+  </div>
+</section>
+
+<section class="section section--tight" id="terms">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Условия и оплата</h2>
+      <p>Ниже — то, что действует для всех устройств, включая Windows.</p>
+      <ul class="checklist">
+        <li><strong>Бесплатный период:</strong> 7 дней на одно устройство, банковская карта для старта не нужна. По окончании доступ останавливается, автоматических списаний нет.</li>
+        <li><strong>Тарифы за устройство:</strong> 30 дней — 140 ₽, 400 ₽ за 90 дней, 750 ₽ за 180 дней и 1 300 ₽ за 360 дней.</li>
+        <li><strong>Комплекты:</strong> два устройства — −10%, три — −15%.</li>
+        <li><strong>Регионы и протокол:</strong> США, Германия, Нидерланды; OpenVPN. Сервер выбирается при покупке в боте, сменить регион можно в кабинете.</li>
+        <li><strong>Оплата:</strong> карта РФ или СБП через ЮKassa. Автопродления нет — каждый следующий период вы продлеваете вручную.</li>
+        <li><strong>Возврат:</strong> если сервис не работает по нашей вине и мы не смогли решить проблему, напишите в поддержку — вернём деньги за неиспользованный период.</li>
+        <li><strong>Поддержка:</strong> <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a> в Telegram; телефон и WhatsApp не поддерживаются.</li>
+        <li><strong>Реферальная программа:</strong> приглашённый получает −10% на первый платёж, пригласивший — 100 ₽ на бонусный счёт после оплаты друга. Бонусы действуют только на подписку, вывода нет.</li>
+      </ul>
+      <p>Полные условия оказания услуг и политика конфиденциальности открыты на сайте: <a href="/terms">условия</a> и <a href="/privacy">политика конфиденциальности</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="prose">
+      <h2>Если OpenVPN Connect не подключается</h2>
+      <p>Проверьте по порядку:</p>
+      <ul class="checklist">
+        <li>Файл <code>.ovpn</code> сохранён полностью и открывается в OpenVPN Connect, а не в другом приложении.</li>
+        <li>В <a href="/login">кабинете</a> видно, что подписка ещё действует.</li>
+        <li>Попробуйте другой регион: США, Германия или Нидерланды выбираются в боте, сменить регион можно и в кабинете.</li>
+      </ul>
+      <p>Если ошибка повторяется, напишите в <a href="{{ support_url }}" rel="noopener" target="_blank">@FreeVPNHelp_bot</a>. В сообщении укажите версию Windows, опишите шаг, на котором появилась ошибка, и приложите скриншот. Чем больше деталей, тем точнее ответ. Телефон и WhatsApp не поддерживаются — помощь работает в Telegram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="site-wrap">
+    <div class="section-head">
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>Windows: коротко о главном</h2>
+    </div>
+    <div class="faq">
+      {% for item in faq_items %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="site-wrap">
+    <div class="cta-band">
+      <div>
+        <h2 class="cta-band__title">Попробуйте на своём компьютере</h2>
+        <p class="cta-band__text">7 дней на одно устройство, банковская карта не нужна. Бот пришлёт файл .ovpn и короткую инструкцию.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn-primary btn-lg" href="{{ bot_url }}" rel="noopener">Открыть @free1vpnbot</a>
+        <a class="btn btn-ghost btn-lg" href="/how-to">Все инструкции</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
