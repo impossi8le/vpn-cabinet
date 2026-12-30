@@ -49,7 +49,7 @@ import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Protocol
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 from fastapi import Body, FastAPI, Form, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -3427,7 +3427,8 @@ def _add_subscription_routes(
         )
 
 
-_OPENVPN_DOWNLOAD_HOSTS = ("utilio.cc", "ddlink.work.gd")
+_OPENVPN_DOWNLOAD_HOSTS = ("utilio.cc",)
+_LEGACY_OPENVPN_DOWNLOAD_HOSTS = ("ddlink.work.gd",)
 
 
 def _safe_openvpn_download_url(raw: str) -> str | None:
@@ -3435,9 +3436,10 @@ def _safe_openvpn_download_url(raw: str) -> str | None:
 
     /go — публичный мост из кнопки бота в OpenVPN Connect. Без ограничения
     он превратился бы в open redirect: кто угодно мог бы прикрыться нашим
-    доменом, чтобы подсунуть чужой профиль. Пускаем только свои download-
-    хосты и только путь /openvpn-download/. utilio.cc — основной хост после
-    переезда с ddlink; ddlink оставлен для старых кнопок."""
+    доменом, чтобы подсунуть чужой профиль. Пускаем только свой download-
+    хост и только путь /openvpn-download/. Старые кнопки с ddlink.work.gd
+    перенаправляем на тот же путь utilio.cc: файлы по токенам лежат на том же
+    download-api, поэтому старые сообщения продолжают работать без рассылки."""
     try:
         parts = urlsplit((raw or "").strip())
     except ValueError:
@@ -3446,8 +3448,11 @@ def _safe_openvpn_download_url(raw: str) -> str | None:
         return None
     host = (parts.hostname or "").lower()
     allowed = any(host == h or host.endswith("." + h) for h in _OPENVPN_DOWNLOAD_HOSTS)
-    if not allowed or not parts.path.startswith("/openvpn-download/"):
+    legacy = any(host == h or host.endswith("." + h) for h in _LEGACY_OPENVPN_DOWNLOAD_HOSTS)
+    if not (allowed or legacy) or not parts.path.startswith("/openvpn-download/"):
         return None
+    if legacy:
+        return urlunsplit(("https", "utilio.cc", parts.path, parts.query, ""))
     return raw.strip()
 
 

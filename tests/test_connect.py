@@ -155,12 +155,14 @@ def test_go_bridge_accepts_our_utilio_download_host() -> None:
     assert "openvpn://import-profile/" + target in response.text
 
 
-def test_go_bridge_still_accepts_legacy_ddlink_url() -> None:
+def test_go_bridge_rewrites_legacy_ddlink_url_to_utilio() -> None:
     client = _client(FakeApi(), [NOW])
-    target = "https://ddlink.work.gd/openvpn-download/uk1/d/token/file.ovpn"
-    response = client.get("/go", params={"u": target})
+    legacy = "https://ddlink.work.gd/openvpn-download/uk1/d/token/file.ovpn"
+    expected = "https://utilio.cc/openvpn-download/uk1/d/token/file.ovpn"
+    response = client.get("/go", params={"u": legacy})
     assert response.status_code == 200
-    assert "openvpn://import-profile/" + target in response.text
+    assert "openvpn://import-profile/" + expected in response.text
+    assert "openvpn://import-profile/" + legacy not in response.text
 
 
 def test_go_bridge_rejects_non_download_path_on_utilio() -> None:
