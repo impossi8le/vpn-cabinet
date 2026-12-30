@@ -146,17 +146,39 @@ def test_connect_hides_import_for_expired_subscription() -> None:
     assert "openvpn://import-profile/" not in html
 
 
-def test_go_bridge_accepts_only_our_download_host() -> None:
+def test_go_bridge_accepts_our_utilio_download_host() -> None:
     client = _client(FakeApi(), [NOW])
-    target = "https://ddlink.work.gd/openvpn-download/uk1/d/token/file.ovpn"
+    target = "https://utilio.cc/openvpn-download/uk1/d/token/file.ovpn"
     response = client.get("/go", params={"u": target})
     assert response.status_code == 200
     assert "Открыть в OpenVPN Connect" in response.text
     assert "openvpn://import-profile/" + target in response.text
 
 
+def test_go_bridge_still_accepts_legacy_ddlink_url() -> None:
+    client = _client(FakeApi(), [NOW])
+    target = "https://ddlink.work.gd/openvpn-download/uk1/d/token/file.ovpn"
+    response = client.get("/go", params={"u": target})
+    assert response.status_code == 200
+    assert "openvpn://import-profile/" + target in response.text
+
+
+def test_go_bridge_rejects_non_download_path_on_utilio() -> None:
+    client = _client(FakeApi(), [NOW])
+    response = client.get("/go", params={"u": "https://utilio.cc/media/tmp-import/x/file.ovpn"})
+    assert response.status_code == 400
+    assert "openvpn://import-profile/" not in response.text
+
+
 def test_go_bridge_rejects_foreign_host() -> None:
     client = _client(FakeApi(), [NOW])
     response = client.get("/go", params={"u": "https://evil.example/file.ovpn"})
+    assert response.status_code == 400
+    assert "openvpn://import-profile/" not in response.text
+
+
+def test_go_bridge_rejects_utilio_lookalike_host() -> None:
+    client = _client(FakeApi(), [NOW])
+    response = client.get("/go", params={"u": "https://utilio.cc.evil.example/openvpn-download/uk1/d/token/file.ovpn"})
     assert response.status_code == 400
     assert "openvpn://import-profile/" not in response.text

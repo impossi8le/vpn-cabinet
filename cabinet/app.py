@@ -3427,16 +3427,17 @@ def _add_subscription_routes(
         )
 
 
-_OPENVPN_DOWNLOAD_HOSTS = ("ddlink.work.gd",)
+_OPENVPN_DOWNLOAD_HOSTS = ("utilio.cc", "ddlink.work.gd")
 
 
 def _safe_openvpn_download_url(raw: str) -> str | None:
     """Разрешить только HTTPS-ссылку на известный download-хост для /go.
 
     /go — публичный мост из кнопки бота в OpenVPN Connect. Без ограничения
-    он превратился бы в open redirect: кто угодно мог бы прикрыться доменом
-    utilio.cc, чтобы подсунуть чужой профиль. Пускаем только свой download-
-    хост и только путь /openvpn-download/."""
+    он превратился бы в open redirect: кто угодно мог бы прикрыться нашим
+    доменом, чтобы подсунуть чужой профиль. Пускаем только свои download-
+    хосты и только путь /openvpn-download/. utilio.cc — основной хост после
+    переезда с ddlink; ddlink оставлен для старых кнопок."""
     try:
         parts = urlsplit((raw or "").strip())
     except ValueError:
